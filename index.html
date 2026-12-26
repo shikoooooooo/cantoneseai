@@ -1,233 +1,1324 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>廣東話拍手 AI 助手</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
-        .container { max-width: 500px; width: 100%; background: #1e1e1e; padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
-        h2 { text-align: center; margin-top: 0; color: #4ade80; }
-        input[type="password"], input[type="range"] { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 8px; border: 1px solid #333; background: #2c2c2c; color: #fff; box-sizing: border-box; }
-        button { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; background: #4ade80; color: #000; transition: 0.2s; }
-        button.active { background: #ef4444; color: #fff; }
-        .status { text-align: center; margin: 20px 0; font-size: 18px; font-weight: bold; padding: 15px; border-radius: 10px; background: #262626; color: #fbbf24; }
-        .chat-box { max-height: 300px; overflow-y: auto; background: #141414; padding: 15px; border-radius: 10px; font-size: 15px; line-height: 1.5; }
-        .msg-user { color: #60a5fa; margin-bottom: 8px; }
-        .msg-ai { color: #e5e7eb; margin-bottom: 16px; border-bottom: 1px solid #262626; padding-bottom: 10px; }
-        label { font-size: 14px; color: #aaa; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
+<title>廣東話拍手喚醒 AI 助手</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #238636;
+    --green-light: #3fb950;
+    --red: #da3633;
+    --blue: #1f6feb;
+    --gray: #484f58;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC",
+                 "Helvetica Neue", "Segoe UI", "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .app {
+    height: 100%;
+    height: 100dvh;
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    padding-left: calc(12px + env(safe-area-inset-left));
+    padding-right: calc(12px + env(safe-area-inset-right));
+    box-sizing: border-box;
+  }
+
+  /* ---------- 設定面板 ---------- */
+  details.settings {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  details.settings > summary {
+    padding: 12px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    outline: none;
+  }
+
+  details.settings > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.settings > summary::after {
+    content: "▾";
+    color: var(--muted);
+    font-size: 14px;
+    transition: transform 0.2s ease;
+  }
+
+  details.settings[open] > summary::after {
+    transform: rotate(180deg);
+  }
+
+  .settings-body {
+    padding: 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settings-body label {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    display: block;
+  }
+
+  .settings-body label .val {
+    color: var(--green-light);
+    font-weight: 700;
+  }
+
+  input[type="password"],
+  input[type="text"],
+  textarea {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="password"]:focus,
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--blue);
+  }
+
+  textarea {
+    line-height: 1.5;
+    min-height: 76px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--green-light);
+    height: 28px;
+    background: transparent;
+    margin: 0;
+  }
+
+  /* ---------- 狀態 ---------- */
+  .status {
+    flex: 0 0 auto;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .status.listening {
+    color: var(--green-light);
+    border-color: #238636;
+    background: #0f2417;
+  }
+
+  .status.awake {
+    color: #f0b72f;
+    border-color: #9e6a03;
+    background: #2a1f05;
+  }
+
+  .status.thinking {
+    color: #58a6ff;
+    border-color: #1f6feb;
+    background: #0c1d33;
+  }
+
+  .status.speaking {
+    color: #d2a8ff;
+    border-color: #8957e5;
+    background: #1d1033;
+  }
+
+  .status.error {
+    color: #f85149;
+    border-color: var(--red);
+    background: #2c0f0e;
+  }
+
+  /* ---------- 音量條 ---------- */
+  .meter-wrap {
+    flex: 0 0 auto;
+    height: 16px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .meter {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1a7f37, #3fb950, #7ee787);
+    border-radius: 8px;
+    transition: width 70ms linear;
+  }
+
+  .meter-label {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: -6px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ---------- 按鈕 ---------- */
+  .buttons {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.2s ease;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+    filter: brightness(1.12);
+  }
+
+  .btn.green { background: var(--green); }
+  .btn.red { background: var(--red); }
+  .btn.blue { background: var(--blue); }
+  .btn.gray { background: var(--gray); }
+
+  #toggleBtn {
+    grid-column: 1 / -1;
+    padding: 16px;
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+
+  /* ---------- 對話紀錄 ---------- */
+  .chat {
+    flex: 1 1 auto;
+    min-height: 100px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .chat::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 3px;
+  }
+
+  .msg {
+    max-width: 86%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+    animation: pop 0.18s ease;
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: var(--blue);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.sys {
+    align-self: center;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+    padding: 4px 10px;
+    max-width: 95%;
+  }
+
+  .chat-empty {
+    align-self: center;
+    color: #6e7681;
+    font-size: 13px;
+    text-align: center;
+    padding: 18px 10px;
+    line-height: 1.7;
+  }
+
+  /* ---------- 打字輸入 ---------- */
+  .input-row {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .input-row input[type="text"] {
+    flex: 1 1 auto;
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+
+  .input-row .btn {
+    flex: 0 0 auto;
+    padding: 13px 20px;
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h2>👏 廣東話隨身 AI 助手</h2>
-        
-        <label>1. 貼上 OpenRouter API Key（香港直連免 VPN）：</label>
-        <input type="password" id="apiKey" placeholder="sk-or-v1-...">
+<div class="app">
 
-        <label>2. 拍手靈敏度調整（數值越細越易觸發）：<span id="threshVal">45</span></label>
-        <input type="range" id="threshold" min="15" max="90" value="45">
+  <!-- ===== 設定與個人記憶庫 ===== -->
+  <details class="settings">
+    <summary>⚙️ 設定與個人記憶庫</summary>
+    <div class="settings-body">
+      <label for="apiKey">OpenRouter API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off"
+             autocorrect="off" autocapitalize="off" spellcheck="false" />
 
-        <button id="toggleBtn">啟動拍手監聽</button>
+      <label for="memory">個人記憶庫（寫低你嘅喜好同背景，AI 會記住）</label>
+      <textarea id="memory" rows="4" placeholder="例如：我叫阿明，住喺旺角，做設計，鍾意飲凍檸茶少甜，屋企有隻貓叫豆豆，講嘢直接啲就得。"></textarea>
 
-        <div class="status" id="statusText">狀態：未啟動（請先貼上 Key 再按啟動）</div>
+      <label for="sens">拍手靈敏度：<span class="val" id="sensVal">30</span>（數值越細越易觸發）</label>
+      <input type="range" id="sens" min="10" max="90" step="1" value="30" />
 
-        <div class="chat-box" id="chatBox"></div>
+      <label for="rate">廣東話語速：<span class="val" id="rateVal">1.05</span></label>
+      <input type="range" id="rate" min="0.8" max="1.4" step="0.05" value="1.05" />
     </div>
+  </details>
 
-    <script>
-        const apiKeyInput = document.getElementById('apiKey');
-        const thresholdInput = document.getElementById('threshold');
-        const threshVal = document.getElementById('threshVal');
-        const toggleBtn = document.getElementById('toggleBtn');
-        const statusText = document.getElementById('statusText');
-        const chatBox = document.getElementById('chatBox');
+  <!-- ===== 狀態 ===== -->
+  <div class="status" id="status">未啟動</div>
 
-        apiKeyInput.value = localStorage.getItem('openrouter_api_key') || '';
-        apiKeyInput.addEventListener('change', () => {
-            localStorage.setItem('openrouter_api_key', apiKeyInput.value.trim());
+  <!-- ===== 音量條 ===== -->
+  <div class="meter-wrap">
+    <div class="meter" id="meter"></div>
+  </div>
+  <div class="meter-label">即時收音音量</div>
+
+  <!-- ===== 按鈕 ===== -->
+  <div class="buttons">
+    <button id="toggleBtn" class="btn green">啟動拍手監聽</button>
+    <button id="testTts" class="btn blue">測試廣東話發聲</button>
+    <button id="clearChat" class="btn gray">清除對話記憶</button>
+  </div>
+
+  <!-- ===== 對話紀錄 ===== -->
+  <div class="chat" id="chat">
+    <div class="chat-empty" id="chatEmpty">
+      拍兩下手掌就可以喚醒我 👏👏<br />
+      然後直接講你嘅問題就得。
+    </div>
+  </div>
+
+  <!-- ===== 打字輸入 ===== -->
+  <div class="input-row">
+    <input type="text" id="textInput" placeholder="唔方便講嘢？打字問都得…"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <button id="sendBtn" class="btn blue">發送</button>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. DOM 元素
+     ========================================================= */
+  var apiKeyInput = document.getElementById('apiKey');
+  var memoryInput = document.getElementById('memory');
+  var sensInput   = document.getElementById('sens');
+  var rateInput   = document.getElementById('rate');
+  var sensVal     = document.getElementById('sensVal');
+  var rateVal     = document.getElementById('rateVal');
+  var statusEl    = document.getElementById('status');
+  var meterEl     = document.getElementById('meter');
+  var toggleBtn   = document.getElementById('toggleBtn');
+  var testBtn     = document.getElementById('testTts');
+  var clearBtn    = document.getElementById('clearChat');
+  var chatEl      = document.getElementById('chat');
+  var chatEmpty   = document.getElementById('chatEmpty');
+  var textInput   = document.getElementById('textInput');
+  var sendBtn     = document.getElementById('sendBtn');
+
+  /* =========================================================
+     2. 全域狀態
+     ========================================================= */
+  var LS_KEY = 'cantonese_clap_ai_v1';
+
+  var running       = false;   // 整個會話是否開啟
+  var detecting     = false;   // 音量偵測迴圈是否運行中
+  var audioCtx      = null;
+  var micStream     = null;
+  var sourceNode    = null;
+  var analyser      = null;
+  var dataArray     = null;
+  var rafId         = null;
+  var firstClapTime = 0;
+  var loudState     = false;
+
+  var recognition   = null;
+  var gotResult     = false;
+  var pendingResume = false;
+
+  var wakeLock      = null;
+  var chatHistory   = [];      // [{role:'user'|'assistant', content:'...'}]
+  var voices        = [];
+
+  var CLAP_MIN_GAP  = 150;     // 兩下拍手最短間隔 (ms)
+  var CLAP_MAX_GAP  = 900;     // 兩下拍手最長間隔 (ms)
+  var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+  var MODEL_NAME     = 'openrouter/free';
+
+  /* =========================================================
+     3. 小工具
+     ========================================================= */
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  function updateMeter(v) {
+    if (v < 0) v = 0;
+    if (v > 100) v = 100;
+    meterEl.style.width = v + '%';
+  }
+
+  function appendMessage(role, text) {
+    if (chatEmpty && chatEmpty.parentNode) {
+      chatEmpty.parentNode.removeChild(chatEmpty);
+      chatEmpty = null;
+    }
+    var div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = text;
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function appendSystem(text) {
+    if (chatEmpty && chatEmpty.parentNode) {
+      chatEmpty.parentNode.removeChild(chatEmpty);
+      chatEmpty = null;
+    }
+    var div = document.createElement('div');
+    div.className = 'msg sys';
+    div.textContent = text;
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  /* =========================================================
+     4. 設定存取（localStorage）
+     ========================================================= */
+  function saveSettings() {
+    try {
+      var obj = {
+        apiKey: apiKeyInput.value,
+        memory: memoryInput.value,
+        sens: sensInput.value,
+        rate: rateInput.value
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(obj));
+    } catch (e) {
+      /* 私密瀏覽模式可能唔俾寫，忽略 */
+    }
+  }
+
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (typeof obj.apiKey === 'string') apiKeyInput.value = obj.apiKey;
+      if (typeof obj.memory === 'string') memoryInput.value = obj.memory;
+      if (obj.sens !== undefined && obj.sens !== null) {
+        var s = parseInt(obj.sens, 10);
+        if (!isNaN(s) && s >= 10 && s <= 90) sensInput.value = String(s);
+      }
+      if (obj.rate !== undefined && obj.rate !== null) {
+        var r = parseFloat(obj.rate);
+        if (!isNaN(r) && r >= 0.8 && r <= 1.4) rateInput.value = String(r);
+      }
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  function refreshSliderLabels() {
+    sensVal.textContent = sensInput.value;
+    rateVal.textContent = parseFloat(rateInput.value).toFixed(2);
+  }
+
+  /* =========================================================
+     5. 語音合成（TTS）
+     ========================================================= */
+  function loadVoices() {
+    try {
+      if ('speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+      }
+    } catch (e) {
+      voices = [];
+    }
+  }
+
+  function pickCantoneseVoice() {
+    if (!voices || voices.length === 0) loadVoices();
+    if (!voices || voices.length === 0) return null;
+
+    var i, v, lang;
+
+    // 1) 完全符合 zh-HK
+    for (i = 0; i < voices.length; i++) {
+      v = voices[i];
+      lang = (v.lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-hk') return v;
+    }
+
+    // 2) 名稱包含 Sinji / Cantonese / 廣東話 / 粵語
+    for (i = 0; i < voices.length; i++) {
+      v = voices[i];
+      if (/sinji/i.test(v.name) || /cantonese/i.test(v.name) ||
+          /廣東話/.test(v.name) || /粵語/.test(v.name) || /粤语/.test(v.name)) {
+        return v;
+      }
+    }
+
+    // 3) zh-yue 系列
+    for (i = 0; i < voices.length; i++) {
+      v = voices[i];
+      lang = (v.lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-yue' || lang.indexOf('zh-yue') === 0) return v;
+    }
+
+    // 4) 最後退回 zh-TW（總好過完全冇聲）
+    for (i = 0; i < voices.length; i++) {
+      v = voices[i];
+      lang = (v.lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-tw') return v;
+    }
+
+    return null;
+  }
+
+  function cleanForSpeech(text) {
+    if (!text) return '';
+    var t = String(text);
+    t = t.replace(/[*#`_~>|]/g, '');                    // Markdown 符號
+    t = t.replace(/\[[^\]]*\]/g, '');                   // [xxx]
+    t = t.replace(/[（）()【】\[\]{}「」『』<>《》〈〉]/g, ''); // 括號類
+    t = t.replace(/^\s*[-•·]\s*/gm, '');                // 項目符號
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''); // emoji
+    t = t.replace(/\s+/g, ' ');
+    t = t.trim();
+    return t;
+  }
+
+  function unlockTTS() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.lang = 'zh-HK';
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  /**
+   * 朗讀文字
+   * @param {string} text
+   * @param {boolean} isTest  - true 時唔會重新啟動監聽
+   */
+  function speak(text, isTest) {
+    if (!('speechSynthesis' in window)) {
+      appendSystem('呢個瀏覽器唔支援語音合成。');
+      if (!isTest) resumeAfterTurn();
+      return;
+    }
+
+    var clean = cleanForSpeech(text);
+    if (!clean) {
+      if (!isTest) resumeAfterTurn();
+      return;
+    }
+
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+
+    var u = new SpeechSynthesisUtterance(clean);
+    var v = pickCantoneseVoice();
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang || 'zh-HK';
+    } else {
+      u.lang = 'zh-HK';
+    }
+
+    var rate = parseFloat(rateInput.value);
+    if (isNaN(rate)) rate = 1.05;
+    u.rate = rate;
+    u.pitch = 1;
+    u.volume = 1;
+
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (isTest) return;
+      if (running) {
+        setStatus('監聽中', 'listening');
+        resumeAfterTurn();
+      } else {
+        setStatus('未啟動');
+      }
+    }
+
+    u.onend = finish;
+    u.onerror = finish;
+
+    try {
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      finish();
+      return;
+    }
+
+    // 保險計時器：iOS 有時唔會觸發 onend
+    var est = 3000 + clean.length * 550;
+    setTimeout(finish, est + 6000);
+  }
+
+  /* =========================================================
+     6. 拍手偵測（Web Audio API）
+     ========================================================= */
+  function computeVolume() {
+    if (!analyser || !dataArray) return 0;
+    try {
+      analyser.getByteTimeDomainData(dataArray);
+    } catch (e) {
+      return 0;
+    }
+    var maxDev = 0;
+    for (var i = 0; i < dataArray.length; i++) {
+      var dev = Math.abs(dataArray[i] - 128);
+      if (dev > maxDev) maxDev = dev;
+    }
+    var pct = (maxDev / 128) * 100;
+    if (pct > 100) pct = 100;
+    return Math.round(pct);
+  }
+
+  function loop() {
+    if (!detecting || !analyser) return;
+
+    var vol = computeVolume();
+    updateMeter(vol);
+
+    var threshold = parseInt(sensInput.value, 10);
+    if (isNaN(threshold)) threshold = 30;
+
+    var now = performance.now();
+
+    if (vol >= threshold) {
+      if (!loudState) {
+        loudState = true;
+
+        if (firstClapTime > 0 &&
+            (now - firstClapTime) >= CLAP_MIN_GAP &&
+            (now - firstClapTime) <= CLAP_MAX_GAP) {
+          // 兩下拍手成立！
+          firstClapTime = 0;
+          loudState = false;
+          onClapDetected();
+          return; // 唔再排下一幀
+        } else {
+          // 當作第一下拍手
+          firstClapTime = now;
+        }
+      }
+    } else if (vol < threshold * 0.55) {
+      loudState = false;
+    }
+
+    // 超過時間範圍就重設
+    if (firstClapTime > 0 && (now - firstClapTime) > CLAP_MAX_GAP) {
+      firstClapTime = 0;
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopMic() {
+    detecting = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (sourceNode) {
+      try { sourceNode.disconnect(); } catch (e) {}
+      sourceNode = null;
+    }
+    analyser = null;
+    if (micStream) {
+      try {
+        micStream.getTracks().forEach(function (t) { t.stop(); });
+      } catch (e) {}
+      micStream = null;
+    }
+  }
+
+  function startMicDetection() {
+    if (!running || detecting) return Promise.resolve();
+
+    setStatus('監聽中', 'listening');
+    updateMeter(0);
+
+    var constraints = {
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      }
+    };
+
+    return navigator.mediaDevices.getUserMedia(constraints)
+      .then(function (stream) {
+        if (!running) {
+          // 期間被停止了
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          return;
+        }
+        micStream = stream;
+
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (e) {}
+        }
+
+        sourceNode = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.35;
+
+        dataArray = new Uint8Array(analyser.fftSize);
+        sourceNode.connect(analyser);
+
+        detecting = true;
+        firstClapTime = 0;
+        loudState = false;
+        rafId = requestAnimationFrame(loop);
+      })
+      .catch(function (err) {
+        setStatus('咪高峰開啟失敗', 'error');
+        appendSystem('開唔到咪高峰：' + (err && err.message ? err.message : err));
+        running = false;
+        updateToggleButton();
+        releaseWakeLock();
+      });
+  }
+
+  /* =========================================================
+     7. 「叮」提示音（Web Audio 振盪器）
+     ========================================================= */
+  function playDing() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      var t0 = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t0);
+      osc.frequency.exponentialRampToValueAtTime(1320, t0 + 0.13);
+
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.38, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.40);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t0);
+      osc.stop(t0 + 0.45);
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  /* =========================================================
+     8. 拍手觸發流程
+     ========================================================= */
+  function onClapDetected() {
+    // 1) 立即停止偵測並斷開麥克風（避免同語音辨識搶咪）
+    stopMic();
+    updateMeter(0);
+
+    // 2) 播放「叮」
+    playDing();
+
+    // 3) 延遲 250ms 後啟動語音辨識
+    setStatus('醒咗請講嘢', 'awake');
+
+    setTimeout(function () {
+      if (!running) return;
+      startRecognition();
+    }, 250);
+  }
+
+  /* =========================================================
+     9. 語音辨識（SpeechRecognition）
+     ========================================================= */
+  function startRecognition() {
+    if (!running) return;
+
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setStatus('唔支援語音辨識', 'error');
+      appendSystem('呢個瀏覽器唔支援語音辨識，請用下面打字輸入。');
+      resumeAfterTurn();
+      return;
+    }
+
+    setStatus('醒咗請講嘢', 'awake');
+    gotResult = false;
+    pendingResume = false;
+
+    try {
+      recognition = new SR();
+    } catch (e) {
+      appendSystem('語音辨識建立失敗：' + e.message);
+      resumeAfterTurn();
+      return;
+    }
+
+    recognition.lang = 'zh-HK';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = function (event) {
+      gotResult = true;
+      var text = '';
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
+      }
+      text = (text || '').trim();
+      if (text) {
+        handleUserText(text);
+      } else {
+        setStatus('聽唔到嘢，再嚟過', 'awake');
+        resumeAfterTurn();
+      }
+    };
+
+    recognition.onerror = function (event) {
+      var err = event && event.error ? event.error : 'unknown';
+      if (err === 'no-speech' || err === 'aborted') {
+        setStatus('聽唔到嘢，再嚟過', 'awake');
+      } else if (err === 'not-allowed' || err === 'service-not-allowed') {
+        setStatus('咪高峰權限被拒', 'error');
+        appendSystem('語音辨識權限被拒，請喺 Safari 設定入面開放咪高峰。');
+      } else {
+        setStatus('辨識出錯', 'error');
+        appendSystem('語音辨識錯誤：' + err);
+      }
+      resumeAfterTurn();
+    };
+
+    recognition.onend = function () {
+      recognition = null;
+      if (!gotResult) {
+        // 冇收到結果就重新開監聽
+        resumeAfterTurn();
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      appendSystem('語音辨識啟動失敗：' + e.message);
+      resumeAfterTurn();
+    }
+  }
+
+  /**
+   * 一輪對話結束後，重新啟動拍手監聽
+   */
+  function resumeAfterTurn() {
+    if (!running) return;
+    if (pendingResume) return;
+    if (detecting) return;
+
+    pendingResume = true;
+    setStatus('監聽中', 'listening');
+
+    setTimeout(function () {
+      pendingResume = false;
+      if (running && !detecting) {
+        startMicDetection();
+      }
+    }, 220);
+  }
+
+  /* =========================================================
+     10. AI 請求（OpenRouter）
+     ========================================================= */
+  function buildSystemPrompt(memory) {
+    var mem = (memory && memory.trim()) ? memory.trim() : '（暫時無特別記憶）';
+
+    return [
+      '你係一個香港人嘅隨身 AI 語音助手，用戶係香港人。',
+      '',
+      '【語言規定 — 必須嚴格遵守】',
+      '1. 你必須用 100% 純正地道香港廣東話口語回答，好似香港人日常傾偈咁。',
+      '2. 要多用廣東話詞彙，例如：喺、嘅、咗、呢、唔好、點樣、幾好、啦、喎、嘛、咁、佢、啲、冇、睇、俾。',
+      '3. 嚴禁使用書面語或普通話文法，例如：非常、進行、如何、什麼、沒有、可以、請、我們、這個、那個、是嗎、以及、因為所以。',
+      '4. 回答要精簡，最多三句以內，直接講重點，唔好長篇大論。',
+      '5. 絕對唔可以使用任何 Markdown 符號，包括星號、井號、括號、項目符號、粗體、代碼框。',
+      '6. 你嘅回答會被直接朗讀出嚟，所以唔好加任何表情符號、編號或者格式。',
+      '',
+      '【用戶嘅個人記憶庫 — 你要記住並且自然運用】',
+      mem
+    ].join('\n');
+  }
+
+  function getReferer() {
+    try {
+      if (location.origin && location.origin !== 'null') {
+        return location.origin;
+      }
+    } catch (e) {}
+    return 'https://clap-assistant.local';
+  }
+
+  function askAI() {
+    var apiKey = apiKeyInput.value.trim();
+    if (!apiKey) {
+      appendSystem('仲未填 OpenRouter API Key，請打開上面「設定與個人記憶庫」填返。');
+      return Promise.resolve(null);
+    }
+
+    var systemPrompt = buildSystemPrompt(memoryInput.value);
+    var recent = chatHistory.slice(-6); // 保留最近 6 句對話紀錄
+
+    var messages = [{ role: 'system', content: systemPrompt }].concat(recent);
+
+    var payload = {
+      model: MODEL_NAME,
+      messages: messages
+    };
+
+    return fetch(OPENROUTER_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + apiKey,
+        'HTTP-Referer': getReferer(),
+        'X-Title': 'Cantonese Clap AI Assistant',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          appendSystem('API 出錯（' + res.status + '）：' + String(t).slice(0, 220));
+          return null;
         });
-
-        thresholdInput.addEventListener('input', () => {
-            threshVal.textContent = thresholdInput.value;
-        });
-
-        let isListening = false;
-        let isProcessing = false;
-        let audioCtx, analyser, microphone, dataArray;
-        let lastClapTime = 0;
-
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const recognition = new SpeechRecognition();
-        recognition.lang = 'zh-HK';
-        recognition.interimResults = false;
-
-        recognition.onstart = () => {
-            statusText.textContent = '🎤 醒咗啦！請講你嘅問題...';
-            statusText.style.color = '#4ade80';
-        };
-
-        recognition.onresult = async (event) => {
-            const userText = event.results[0][0].transcript;
-            appendMsg('你', userText, 'msg-user');
-            statusText.textContent = '🔍 諗緊點答你...';
-            statusText.style.color = '#60a5fa';
-            await askAI(userText);
-        };
-
-        recognition.onerror = (e) => {
-            statusText.textContent = '⚠️ 聽唔清楚，請再拍兩下手試過';
-            statusText.style.color = '#fbbf24';
-            isProcessing = false;
-        };
-
-        recognition.onend = () => {
-            if (!statusText.textContent.includes('諗緊') && !statusText.textContent.includes('講緊嘢')) {
-                isProcessing = false;
-                if (isListening) {
-                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
-                    statusText.style.color = '#fbbf24';
-                }
-            }
-        };
-
-        async function askAI(promptText) {
-            const key = apiKeyInput.value.trim();
-            if (!key) {
-                alert('請先輸入 OpenRouter API Key！');
-                isProcessing = false;
-                return;
-            }
-
-            // 確保完整網址，避免被斷開
-            const apiUrl = "https://openrouter.ai" + "/api/v1/chat/completions";
-
-            try {
-                const res = await fetch(apiUrl, {
-                    method: "POST",
-                    headers: {
-                        "Authorization": `Bearer ${key}`,
-                        "HTTP-Referer": window.location.href,
-                        "X-Title": "Cantonese Clap AI",
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        model: "openrouter/free",
-                        messages: [
-                            {
-                                role: "system",
-                                content: "你係一個隨身廣東話 AI 助手。請務必用最地道、自然嘅香港口語廣東話回答（多用啦、喎、嘛、嘢，絕對唔好用書面語）。因為你會用語音讀出嚟，請將回答濃縮喺 3 句以內，直接講重點，唔好長篇大論，亦唔好用 Markdown 符號（例如星號或井號）。"
-                            },
-                            {
-                                role: "user",
-                                content: promptText
-                            }
-                        ]
-                    })
-                });
-
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.error?.message || 'API 請求失敗');
-                }
-
-                const reply = data.choices?.[0]?.message?.content || '唔好意思，頭先斷咗線，你再問過？';
-                appendMsg('AI 助手', reply, 'msg-ai');
-                speakCantonese(reply);
-            } catch (err) {
-                statusText.textContent = '❌ 錯誤：' + err.message;
-                statusText.style.color = '#ef4444';
-                isProcessing = false;
-            }
+      }
+      return res.json().then(function (data) {
+        var content = '';
+        try {
+          content = data.choices[0].message.content;
+        } catch (e) {
+          content = '';
         }
-
-        function speakCantonese(text) {
-            statusText.textContent = '🗣️ 講緊嘢...';
-            statusText.style.color = '#c084fc';
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'zh-HK';
-            utterance.rate = 1.05;
-
-            utterance.onend = () => {
-                isProcessing = false;
-                if (isListening) {
-                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
-                    statusText.style.color = '#fbbf24';
-                }
-            };
-            window.speechSynthesis.speak(utterance);
+        content = (content || '').trim();
+        if (!content) {
+          appendSystem('AI 冇回應內容，再試一次啦。');
+          return null;
         }
+        return content;
+      });
+    })
+    .catch(function (err) {
+      appendSystem('連線失敗：' + (err && err.message ? err.message : err));
+      return null;
+    });
+  }
 
-        function appendMsg(sender, text, className) {
-            const div = document.createElement('div');
-            div.className = className;
-            div.innerHTML = `<strong>${sender}：</strong>${text}`;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+  /* =========================================================
+     11. 對話處理
+     ========================================================= */
+  function handleUserText(text) {
+    appendMessage('user', text);
+    chatHistory.push({ role: 'user', content: text });
+    if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
+
+    setStatus('諗緊點答', 'thinking');
+
+    askAI().then(function (reply) {
+      if (!reply) {
+        if (running) {
+          setStatus('監聽中', 'listening');
+          resumeAfterTurn();
+        } else {
+          setStatus('未啟動');
         }
+        return;
+      }
 
-        toggleBtn.addEventListener('click', async () => {
-            if (!apiKeyInput.value.trim()) {
-                alert('請先喺上面貼上你嘅 OpenRouter API Key！');
-                return;
-            }
+      appendMessage('ai', reply);
+      chatHistory.push({ role: 'assistant', content: reply });
+      if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
 
-            if (!isListening) {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    analyser = audioCtx.createAnalyser();
-                    microphone = audioCtx.createMediaStreamSource(stream);
-                    analyser.fftSize = 256;
-                    microphone.connect(analyser);
-                    dataArray = new Uint8Array(analyser.frequencyBinCount);
+      setStatus('講緊嘢', 'speaking');
+      speak(reply, false);
+    });
+  }
 
-                    isListening = true;
-                    toggleBtn.textContent = '停止監聽';
-                    toggleBtn.classList.add('active');
-                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
-                    detectClap();
-                } catch (err) {
-                    alert('無法開啟麥克風，請確認瀏覽器已允許使用麥克風權限！');
-                }
-            } else {
-                isListening = false;
-                if (audioCtx) audioCtx.close();
-                window.speechSynthesis.cancel();
-                toggleBtn.textContent = '啟動拍手監聽';
-                toggleBtn.classList.remove('active');
-                statusText.textContent = '狀態：已停止';
-                statusText.style.color = '#fbbf24';
-            }
-        });
+  /* =========================================================
+     12. Screen Wake Lock
+     ========================================================= */
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        try {
+          lock.addEventListener('release', function () {
+            wakeLock = null;
+          });
+        } catch (e) {}
+      }).catch(function () {
+        /* 可能因為唔係用戶手勢或者電量低 */
+      });
+    } catch (e) {}
+  }
 
-        function detectClap() {
-            if (!isListening) return;
-            requestAnimationFrame(detectClap);
+  function releaseWakeLock() {
+    if (wakeLock) {
+      try { wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+    }
+  }
 
-            if (isProcessing) return;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && running && !wakeLock) {
+      requestWakeLock();
+    }
+  });
 
-            analyser.getByteFrequencyData(dataArray);
-            let sum = 0;
-            for (let i = 0; i < dataArray.length; i++) {
-                sum += dataArray[i];
-            }
-            let average = sum / dataArray.length;
-            let threshold = parseInt(thresholdInput.value);
+  /* =========================================================
+     13. 會話啟動 / 停止
+     ========================================================= */
+  function updateToggleButton() {
+    if (running) {
+      toggleBtn.textContent = '停止監聽';
+      toggleBtn.className = 'btn red';
+    } else {
+      toggleBtn.textContent = '啟動拍手監聽';
+      toggleBtn.className = 'btn green';
+    }
+  }
 
-            if (average > threshold) {
-                const now = Date.now();
-                const diff = now - lastClapTime;
-                if (diff > 180 && diff < 800) {
-                    isProcessing = true;
-                    lastClapTime = 0;
-                    recognition.start();
-                } else if (diff >= 800) {
-                    lastClapTime = now;
-                }
-            }
-        }
-    </script>
+  function startSession() {
+    if (running) return;
+
+    running = true;
+    pendingResume = false;
+    updateToggleButton();
+
+    // 喺用戶手勢入面解鎖 iOS Safari 語音播放權限
+    unlockTTS();
+    loadVoices();
+
+    // 保持螢幕長亮
+    requestWakeLock();
+
+    // 確保 AudioContext 已建立並處於 running 狀態（需要用戶手勢）
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+
+    appendSystem('拍手監聽已啟動，拍兩下手掌試下 👏👏');
+    startMicDetection();
+  }
+
+  function stopSession() {
+    running = false;
+    pendingResume = false;
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    stopMic();
+
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+      try { recognition.stop(); } catch (e) {}
+      recognition = null;
+    }
+
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+
+    releaseWakeLock();
+    updateMeter(0);
+    setStatus('未啟動');
+    updateToggleButton();
+    appendSystem('拍手監聽已停止。');
+  }
+
+  /* =========================================================
+     14. 事件綁定
+     ========================================================= */
+  toggleBtn.addEventListener('click', function () {
+    if (running) {
+      stopSession();
+    } else {
+      startSession();
+    }
+  });
+
+  testBtn.addEventListener('click', function () {
+    unlockTTS();
+    loadVoices();
+    speak('你好呀，我係你嘅廣東話 AI 助手，我識聽識講，有咩想問就隨便講啦。', true);
+  });
+
+  clearBtn.addEventListener('click', function () {
+    chatHistory = [];
+    chatEl.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'chat-empty';
+    d.id = 'chatEmpty';
+    d.innerHTML = '拍兩下手掌就可以喚醒我 👏👏<br />然後直接講你嘅問題就得。';
+    chatEl.appendChild(d);
+    chatEmpty = d;
+    appendSystem('對話記憶已清除。');
+  });
+
+  function sendTypedText() {
+    var t = textInput.value.trim();
+    if (!t) return;
+
+    textInput.value = '';
+
+    // 如果正在偵測，先停咪，避免同語音辨識／TTS 衝突
+    if (detecting) {
+      stopMic();
+      updateMeter(0);
+    }
+
+    // 如果正在講嘢，先截斷
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+
+    pendingResume = false;
+
+    if (running) {
+      setStatus('諗緊點答', 'thinking');
+    }
+
+    handleUserText(t);
+  }
+
+  sendBtn.addEventListener('click', sendTypedText);
+
+  textInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      sendTypedText();
+    }
+  });
+
+  sensInput.addEventListener('input', function () {
+    refreshSliderLabels();
+    saveSettings();
+  });
+
+  rateInput.addEventListener('input', function () {
+    refreshSliderLabels();
+    saveSettings();
+  });
+
+  apiKeyInput.addEventListener('input', saveSettings);
+  apiKeyInput.addEventListener('change', saveSettings);
+  memoryInput.addEventListener('input', saveSettings);
+  memoryInput.addEventListener('change', saveSettings);
+
+  // 離開頁面前清理
+  window.addEventListener('pagehide', function () {
+    try {
+      if (recognition) recognition.abort();
+    } catch (e) {}
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    stopMic();
+    releaseWakeLock();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    stopMic();
+    releaseWakeLock();
+  });
+
+  /* =========================================================
+     15. 初始化
+     ========================================================= */
+  loadSettings();
+  refreshSliderLabels();
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    try {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    } catch (e) {}
+    // iOS 有時唔會觸發 onvoiceschanged，補幾次
+    setTimeout(loadVoices, 400);
+    setTimeout(loadVoices, 1200);
+    setTimeout(loadVoices, 2500);
+  }
+
+  setStatus('未啟動');
+  updateToggleButton();
+  updateMeter(0);
+
+  // 提醒未填 API Key
+  if (!apiKeyInput.value.trim()) {
+    appendSystem('提示：請先打開上面「設定與個人記憶庫」填入 OpenRouter API Key。');
+  }
+
+  // 觸控時嘗試喚醒 AudioContext
+  document.addEventListener('touchstart', function () {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }, { passive: true });
+
+})();
+</script>
 </body>
 </html>
