@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -44,7 +45,7 @@
     user-select: none;
   }
 
-  input, textarea {
+  input, textarea, select {
     -webkit-user-select: text;
     user-select: text;
   }
@@ -121,9 +122,10 @@
 
   input[type="password"],
   input[type="text"],
-  textarea {
+  textarea,
+  select {
     width: 100%;
-    background: #0d1117;
+    background-color: #0d1117;
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 8px;
@@ -131,19 +133,30 @@
     font-size: 15px;
     font-family: inherit;
     outline: none;
-    resize: vertical;
     transition: border-color 0.15s ease;
-  }
-
-  input[type="password"]:focus,
-  input[type="text"]:focus,
-  textarea:focus {
-    border-color: var(--blue);
   }
 
   textarea {
     line-height: 1.5;
     min-height: 76px;
+    resize: vertical;
+  }
+
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238b949e' d='M6 8L0 0h12z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+    padding-right: 34px;
+  }
+
+  input[type="password"]:focus,
+  input[type="text"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--blue);
   }
 
   input[type="range"] {
@@ -372,6 +385,13 @@
       <input type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off"
              autocorrect="off" autocapitalize="off" spellcheck="false" />
 
+      <label for="model">免費模型</label>
+      <select id="model">
+        <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free（預設）</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
+        <option value="deepseek/deepseek-chat-v3-0324:free">deepseek/deepseek-chat-v3-0324:free</option>
+      </select>
+
       <label for="memory">個人記憶庫（寫低你嘅喜好同背景，AI 會記住）</label>
       <textarea id="memory" rows="4" placeholder="例如：我叫阿明，住喺旺角，做設計，鍾意飲凍檸茶少甜，屋企有隻貓叫豆豆，講嘢直接啲就得。"></textarea>
 
@@ -424,6 +444,7 @@
      1. DOM 元素
      ========================================================= */
   var apiKeyInput = document.getElementById('apiKey');
+  var modelSelect = document.getElementById('model');
   var memoryInput = document.getElementById('memory');
   var sensInput   = document.getElementById('sens');
   var rateInput   = document.getElementById('rate');
@@ -443,6 +464,7 @@
      2. 全域狀態
      ========================================================= */
   var LS_KEY = 'cantonese_clap_ai_v1';
+  var DEFAULT_MODEL = 'google/gemma-3-27b-it:free';
 
   var running       = false;   // 整個會話是否開啟
   var detecting     = false;   // 音量偵測迴圈是否運行中
@@ -466,7 +488,8 @@
   var CLAP_MIN_GAP  = 150;     // 兩下拍手最短間隔 (ms)
   var CLAP_MAX_GAP  = 900;     // 兩下拍手最長間隔 (ms)
   var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-  var MODEL_NAME     = 'openrouter/free';
+
+  var speakSeq = 0;            // 防止舊朗讀回調干擾新朗讀
 
   /* =========================================================
      3. 小工具
@@ -517,6 +540,7 @@
     try {
       var obj = {
         apiKey: apiKeyInput.value,
+        model: modelSelect.value,
         memory: memoryInput.value,
         sens: sensInput.value,
         rate: rateInput.value
@@ -533,6 +557,18 @@
       if (!raw) return;
       var obj = JSON.parse(raw);
       if (typeof obj.apiKey === 'string') apiKeyInput.value = obj.apiKey;
+
+      if (typeof obj.model === 'string') {
+        var valid = false;
+        for (var i = 0; i < modelSelect.options.length; i++) {
+          if (modelSelect.options[i].value === obj.model) {
+            valid = true;
+            break;
+          }
+        }
+        if (valid) modelSelect.value = obj.model;
+      }
+
       if (typeof obj.memory === 'string') memoryInput.value = obj.memory;
       if (obj.sens !== undefined && obj.sens !== null) {
         var s = parseInt(obj.sens, 10);
@@ -632,7 +668,7 @@
   /**
    * 朗讀文字
    * @param {string} text
-   * @param {boolean} isTest  - true 時唔會重新啟動監聽
+   * @param {boolean} isTest  - true 時為測試朗讀
    */
   function speak(text, isTest) {
     if (!('speechSynthesis' in window)) {
@@ -646,6 +682,8 @@
       if (!isTest) resumeAfterTurn();
       return;
     }
+
+    var mySeq = ++speakSeq;
 
     try { window.speechSynthesis.cancel(); } catch (e) {}
 
@@ -665,10 +703,38 @@
     u.volume = 1;
 
     var done = false;
+    var resumeTimer = null;
+    var guardTimer = null;
+
+    function cleanupTimers() {
+      if (resumeTimer) {
+        clearInterval(resumeTimer);
+        resumeTimer = null;
+      }
+      if (guardTimer) {
+        clearTimeout(guardTimer);
+        guardTimer = null;
+      }
+    }
+
     function finish() {
       if (done) return;
       done = true;
-      if (isTest) return;
+      cleanupTimers();
+
+      // 如果已經有新朗讀接手，舊朗讀唔好亂恢復監聽
+      if (mySeq !== speakSeq) {
+        return;
+      }
+
+      if (isTest) {
+        if (running) {
+          setStatus('監聽中', 'listening');
+          resumeAfterTurn();
+        }
+        return;
+      }
+
       if (running) {
         setStatus('監聽中', 'listening');
         resumeAfterTurn();
@@ -687,9 +753,35 @@
       return;
     }
 
+    if (!isTest) {
+      // 防暫停機制：每 5 秒檢查一次，如果被 iOS 暫停就自動 resume
+      resumeTimer = setInterval(function () {
+        try {
+          if (window.speechSynthesis && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+      }, 5000);
+
+      // 15 秒強制恢復監聽保底計時器，防止卡死在「講緊嘢」
+      guardTimer = setTimeout(function () {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        finish();
+      }, 15000);
+    }
+
     // 保險計時器：iOS 有時唔會觸發 onend
     var est = 3000 + clean.length * 550;
-    setTimeout(finish, est + 6000);
+    setTimeout(function () {
+      if (!done) {
+        if (mySeq === speakSeq) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          finish();
+        } else {
+          cleanupTimers();
+        }
+      }
+    }, est + 6000);
   }
 
   /* =========================================================
@@ -788,7 +880,6 @@
     return navigator.mediaDevices.getUserMedia(constraints)
       .then(function (stream) {
         if (!running) {
-          // 期間被停止了
           try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
           return;
         }
@@ -1005,6 +1096,29 @@
     return 'https://clap-assistant.local';
   }
 
+  function fetchWithTimeout(url, options, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('TIMEOUT'));
+      }, timeoutMs);
+
+      fetch(url, options).then(function (res) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(res);
+      }).catch(function (err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
   function askAI() {
     var apiKey = apiKeyInput.value.trim();
     if (!apiKey) {
@@ -1012,17 +1126,18 @@
       return Promise.resolve(null);
     }
 
+    var modelName = modelSelect.value || DEFAULT_MODEL;
     var systemPrompt = buildSystemPrompt(memoryInput.value);
     var recent = chatHistory.slice(-6); // 保留最近 6 句對話紀錄
 
     var messages = [{ role: 'system', content: systemPrompt }].concat(recent);
 
     var payload = {
-      model: MODEL_NAME,
+      model: modelName,
       messages: messages
     };
 
-    return fetch(OPENROUTER_URL, {
+    return fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + apiKey,
@@ -1031,7 +1146,7 @@
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(payload)
-    })
+    }, 12000)
     .then(function (res) {
       if (!res.ok) {
         return res.text().then(function (t) {
@@ -1055,16 +1170,58 @@
       });
     })
     .catch(function (err) {
-      appendSystem('連線失敗：' + (err && err.message ? err.message : err));
+      if (err && err.message === 'TIMEOUT') {
+        appendSystem('AI 回應超過 12 秒，可能網絡慢，請再試一次啦。');
+      } else {
+        appendSystem('連線失敗：' + (err && err.message ? err.message : err));
+      }
       return null;
     });
   }
 
   /* =========================================================
-     11. 對話處理
+     11. 自動寫入個人記憶庫
+     ========================================================= */
+  function maybeSaveMemoryFromUserText(text) {
+    if (!text) return false;
+
+    var key = '';
+    if (text.indexOf('記住') !== -1) {
+      key = '記住';
+    } else if (text.indexOf('记住') !== -1) {
+      key = '记住';
+    } else {
+      return false;
+    }
+
+    var idx = text.indexOf(key);
+    var detail = text.substring(idx + key.length).trim();
+    detail = detail.replace(/^[：:，,、\s]+/, '').trim();
+    if (!detail) detail = text.trim();
+
+    var current = memoryInput.value.trim();
+
+    // 避免重複寫入同一句
+    if (current.indexOf(detail) !== -1) {
+      return false;
+    }
+
+    var line = '- ' + detail;
+    memoryInput.value = current ? (current + '\n' + line) : line;
+    saveSettings();
+    appendSystem('已自動寫入記憶庫：' + detail);
+    return true;
+  }
+
+  /* =========================================================
+     12. 對話處理
      ========================================================= */
   function handleUserText(text) {
     appendMessage('user', text);
+
+    // 如果用戶講「記住」，自動追加去個人記憶庫
+    maybeSaveMemoryFromUserText(text);
+
     chatHistory.push({ role: 'user', content: text });
     if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
 
@@ -1091,7 +1248,7 @@
   }
 
   /* =========================================================
-     12. Screen Wake Lock
+     13. Screen Wake Lock
      ========================================================= */
   function requestWakeLock() {
     if (!('wakeLock' in navigator)) return;
@@ -1123,7 +1280,7 @@
   });
 
   /* =========================================================
-     13. 會話啟動 / 停止
+     14. 會話啟動 / 停止
      ========================================================= */
   function updateToggleButton() {
     if (running) {
@@ -1190,7 +1347,7 @@
   }
 
   /* =========================================================
-     14. 事件綁定
+     15. 事件綁定
      ========================================================= */
   toggleBtn.addEventListener('click', function () {
     if (running) {
@@ -1265,6 +1422,7 @@
   apiKeyInput.addEventListener('change', saveSettings);
   memoryInput.addEventListener('input', saveSettings);
   memoryInput.addEventListener('change', saveSettings);
+  modelSelect.addEventListener('change', saveSettings);
 
   // 離開頁面前清理
   window.addEventListener('pagehide', function () {
@@ -1282,7 +1440,7 @@
   });
 
   /* =========================================================
-     15. 初始化
+     16. 初始化
      ========================================================= */
   loadSettings();
   refreshSliderLabels();
@@ -1322,3 +1480,4 @@
 </script>
 </body>
 </html>
+```
