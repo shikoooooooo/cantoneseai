@@ -1,278 +1,2272 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JAKE - 全自動廣東話 AI 拍檔</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>🕶️ JAKE - 香港年輕人 100% 免動手全能廣東話 AI 拍檔</title>
 <style>
-body { font-family: -apple-system, sans-serif; background: #0f172a; color: #fff; padding: 16px; margin: 0; display: flex; justify-content: center; }
-.box { max-width: 480px; width: 100%; background: #1e293b; padding: 20px; border-radius: 16px; box-sizing: border-box; }
-h2 { text-align: center; color: #38bdf8; margin: 0 0 4px 0; letter-spacing: 2px; }
-.sub { text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
-input, textarea { width: 100%; padding: 10px; margin: 5px 0 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 14px; }
-button { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; background: #38bdf8; color: #0f172a; margin-bottom: 8px; }
-button.stop { background: #ef4444; color: #fff; }
-.row { display: flex; gap: 8px; margin-bottom: 10px; }
-.btn-sub { background: #334155; color: #e2e8f0; padding: 10px; font-size: 13px; margin: 0; }
-.status { text-align: center; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; font-weight: bold; color: #fbbf24; margin-bottom: 8px; font-size: 14px; }
-.heard { text-align: center; font-size: 12px; color: #64748b; min-height: 16px; margin-bottom: 8px; }
-.chat { max-height: 220px; overflow-y: auto; background: #0f172a; padding: 12px; border-radius: 10px; font-size: 14px; line-height: 1.5; border: 1px solid #334155; }
-.input-row { display: flex; gap: 8px; margin-top: 10px; }
-.input-row input { margin: 0; flex: 1; }
-.input-row button { margin: 0; width: auto; padding: 0 16px; }
-label { font-size: 12px; color: #cbd5e1; }
-details { background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #334155; }
-summary { font-size: 13px; font-weight: bold; color: #38bdf8; cursor: pointer; }
+  :root {
+    --bg: #0a0e17;
+    --panel: #141a24;
+    --panel2: #1c2431;
+    --border: #2a3441;
+    --text: #e8eef5;
+    --muted: #8895a7;
+    --blue: #2a7fff;
+    --blue-light: #5aa0ff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #fbbf24;
+    --purple: #a855f7;
+    --gray: #4a5568;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC",
+                 "Helvetica Neue", "Segoe UI", "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea, select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .app {
+    height: 100%;
+    height: 100dvh;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+    overflow: hidden;
+  }
+
+  header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #5aa0ff, #a855f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header .sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+
+  /* ---------- 設定面板 ---------- */
+  details.settings {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  details.settings > summary {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    outline: none;
+  }
+
+  details.settings > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.settings > summary::after {
+    content: "▾";
+    color: var(--muted);
+    font-size: 13px;
+    transition: transform 0.2s ease;
+  }
+
+  details.settings[open] > summary::after {
+    transform: rotate(180deg);
+  }
+
+  .settings-body {
+    padding: 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .settings-body label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .settings-body label .val {
+    color: var(--blue-light);
+    font-weight: 700;
+  }
+
+  input[type="password"],
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    background-color: #0a0e17;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  textarea {
+    line-height: 1.5;
+    min-height: 60px;
+    resize: vertical;
+  }
+
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238895a7' d='M6 8L0 0h12z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 11px 7px;
+    padding-right: 30px;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--blue);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--blue-light);
+    height: 26px;
+    background: transparent;
+    margin: 0;
+  }
+
+  /* ---------- 主按鈕 ---------- */
+  #startBtn {
+    flex: 0 0 auto;
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #2a7fff, #1a5fd0);
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s ease, filter 0.15s ease;
+    outline: none;
+    box-shadow: 0 4px 18px rgba(42, 127, 255, 0.28);
+  }
+
+  #startBtn:active {
+    transform: scale(0.98);
+    filter: brightness(1.1);
+  }
+
+  #startBtn.active {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.32);
+  }
+
+  .small-buttons {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+
+  .small-buttons button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s ease, background 0.15s ease;
+    outline: none;
+  }
+
+  .small-buttons button:active {
+    transform: scale(0.96);
+    background: var(--border);
+  }
+
+  /* ---------- 狀態列 ---------- */
+  .status-bar {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .status-bar.listening {
+    color: var(--green);
+    border-color: var(--green);
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .status-bar.thinking {
+    color: var(--blue-light);
+    border-color: var(--blue);
+    background: rgba(42, 127, 255, 0.1);
+  }
+
+  .status-bar.speaking {
+    color: var(--purple);
+    border-color: var(--purple);
+    background: rgba(168, 85, 247, 0.1);
+  }
+
+  .status-bar.error {
+    color: var(--red);
+    border-color: var(--red);
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  /* ---------- 進度條 ---------- */
+  .progress-bar {
+    flex: 0 0 auto;
+    height: 6px;
+    background: var(--panel2);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2a7fff, #5aa0ff, #a855f7);
+    border-radius: 4px;
+    transition: width 180ms linear;
+    box-shadow: 0 0 8px rgba(42, 127, 255, 0.7);
+  }
+
+  /* ---------- 即時收音音量 ---------- */
+  .meter-section {
+    flex: 0 0 auto;
+  }
+
+  .meter-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px 3px;
+  }
+
+  .meter-wrap {
+    height: 8px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e, #84cc16, #eab308);
+    border-radius: 4px;
+    transition: width 80ms linear;
+  }
+
+  /* ---------- 約會清單 ---------- */
+  .events-section {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    max-height: 180px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .events-section::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .events-section::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  .events-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue-light);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .events-header .count-badge {
+    background: var(--blue);
+    color: #fff;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .events-empty {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 12px 4px;
+    font-style: italic;
+  }
+
+  .event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel2);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border-left: 3px solid var(--yellow);
+    font-size: 13px;
+  }
+
+  .event-item.soon {
+    border-left-color: var(--red);
+  }
+
+  .event-item.alerted {
+    opacity: 0.55;
+    border-left-color: var(--green);
+  }
+
+  .event-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .event-title {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .event-countdown {
+    font-size: 11px;
+    color: var(--yellow);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .event-item.soon .event-countdown {
+    color: var(--red);
+  }
+
+  .event-del {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--gray);
+    color: #fff;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+  }
+
+  .event-del:active {
+    background: var(--red);
+  }
+
+  /* ---------- 對話氣泡 ---------- */
+  .chat {
+    flex: 1 1 auto;
+    min-height: 100px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .chat::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  .msg {
+    max-width: 86%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+    animation: pop 0.18s ease;
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2a7fff, #1a5fd0);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.sys {
+    align-self: center;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 4px 10px;
+    max-width: 95%;
+  }
+
+  .chat-empty {
+    align-self: center;
+    color: #6e7a8a;
+    font-size: 13px;
+    text-align: center;
+    padding: 18px 10px;
+    line-height: 1.7;
+  }
+
+  .ics-btn {
+    display: block;
+    margin-top: 8px;
+    width: 100%;
+    border: none;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.32);
+  }
+
+  .ics-btn:active {
+    transform: scale(0.97);
+    filter: brightness(1.1);
+  }
+
+  /* ---------- 打字輸入 ---------- */
+  .input-row {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .input-row input[type="text"] {
+    flex: 1 1 auto;
+    padding: 11px 12px;
+    font-size: 15px;
+  }
+
+  .input-row button {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .input-row button:active {
+    filter: brightness(1.15);
+  }
 </style>
 </head>
 <body>
-<div class="box">
-<h2>🕶️ JAKE</h2>
-<div class="sub">講「Jake + 問題」收聲即自動答，全程免動手</div>
+<div class="app">
 
-<details id="setup">
-<summary>⚙️ 設定與個人記憶庫（點擊展開 / 收起）</summary>
-<div style="margin-top: 10px;">
-<label>1. OpenRouter API Key（sk-or-v1- 開頭，香港直連免 VPN）：</label>
-<input type="password" id="apiKey" placeholder="sk-or-v1-...">
-<label>2. Jake 個人記憶庫（寫低你嘅喜好，佢會永遠記得）：</label>
-<textarea id="memory" rows="2" placeholder="例如：我住喺香港，鍾意打桌球同去旅行，叫我老友，答嘢簡短直接。"></textarea>
-</div>
-</details>
+  <header>
+    <h1>🕶️ JAKE</h1>
+    <div class="sub">100% 免動手廣東話 AI 拍檔</div>
+  </header>
 
-<button id="mainBtn">啟動 Jake 全自動待機</button>
+  <!-- ===== 設定 ===== -->
+  <details class="settings">
+    <summary>⚙️ 設定、API Key 與聲線選擇</summary>
+    <div class="settings-body">
+      <label for="openrouterKey">OpenRouter API Key</label>
+      <input type="password" id="openrouterKey" placeholder="sk-or-v1-..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
 
-<div class="row">
-<button id="testBtn" class="btn-sub">🔊 測試 Jake 把聲</button>
-<button id="clearBtn" class="btn-sub">🗑️ 清除對話記憶</button>
-</div>
+      <label for="tavilyKey">Tavily 搜尋 Key（可選，用於網絡搜尋）</label>
+      <input type="password" id="tavilyKey" placeholder="tvly-..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
 
-<div class="status" id="status">狀態：準備就緒（按藍色掣啟動一次即可）</div>
-<div class="heard" id="heard">即時收音：...</div>
-<div class="chat" id="chat"></div>
+      <label for="voiceSelect">廣東話聲線</label>
+      <select id="voiceSelect"></select>
 
-<div class="input-row">
-<input type="text" id="textInput" placeholder="或者直接打字問 Jake...">
-<button id="sendBtn">發送</button>
-</div>
+      <label for="rateInput">語速：<span class="val" id="rateVal">1.00</span></label>
+      <input type="range" id="rateInput" min="0.8" max="1.3" step="0.05" value="1.0" />
+
+      <label for="pitchInput">音調：<span class="val" id="pitchVal">0.95</span></label>
+      <input type="range" id="pitchInput" min="0.7" max="1.2" step="0.05" value="0.95" />
+
+      <label for="memoryInput">🧠 個人記憶庫</label>
+      <textarea id="memoryInput" rows="3" placeholder="例如：我叫阿明，住觀塘，做設計，鍾意凍檸茶少甜…"></textarea>
+    </div>
+  </details>
+
+  <!-- ===== 主按鈕 ===== -->
+  <button id="startBtn">▶ 啟動 100% 免動手模式</button>
+
+  <!-- ===== 小按鈕 ===== -->
+  <div class="small-buttons">
+    <button id="shutUpBtn">🤫 叫 Jake 收聲</button>
+    <button id="testVoiceBtn">🔊 試聽聲線</button>
+    <button id="clearChatBtn">🗑️ 清空對話</button>
+  </div>
+
+  <!-- ===== 狀態 ===== -->
+  <div class="status-bar" id="statusBar">未啟動</div>
+
+  <!-- ===== 60 秒倒數進度條 ===== -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- ===== 即時收音預覽 ===== -->
+  <div class="meter-section">
+    <div class="meter-label-row">
+      <span>🎙️ 即時收音</span>
+      <span id="meterStatus">待機</span>
+    </div>
+    <div class="meter-wrap">
+      <div class="meter-fill" id="meterFill"></div>
+    </div>
+  </div>
+
+  <!-- ===== 約會清單 ===== -->
+  <div class="events-section">
+    <div class="events-header">
+      <span>📅 約會與重要日子倒數清單</span>
+      <span class="count-badge" id="eventsCount">0</span>
+    </div>
+    <div class="events-list" id="eventsList">
+      <div class="events-empty">暫時冇約會，試下講「Jake 記低 聽日下晝三點見客」</div>
+    </div>
+  </div>
+
+  <!-- ===== 對話氣泡 ===== -->
+  <div class="chat" id="chat">
+    <div class="chat-empty" id="chatEmpty">
+      👋 你好，我係 Jake！<br />
+      撳上面藍色大掣啟動，然後講「Jake，今日天氣點樣？」
+    </div>
+  </div>
+
+  <!-- ===== 打字輸入 ===== -->
+  <div class="input-row">
+    <input type="text" id="textInput" placeholder="唔方便講嘢？打字問都得…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <button id="sendBtn">發送</button>
+  </div>
+
 </div>
 
 <script>
-const apiKeyEl = document.getElementById('apiKey');
-const memoryEl = document.getElementById('memory');
-const mainBtn = document.getElementById('mainBtn');
-const testBtn = document.getElementById('testBtn');
-const clearBtn = document.getElementById('clearBtn');
-const statusEl = document.getElementById('status');
-const heardEl = document.getElementById('heard');
-const chatEl = document.getElementById('chat');
-const textInput = document.getElementById('textInput');
-const sendBtn = document.getElementById('sendBtn');
-const setupEl = document.getElementById('setup');
+(function () {
+  'use strict';
 
-apiKeyEl.value = localStorage.getItem('openrouter_api_key') || '';
-memoryEl.value = localStorage.getItem('jake_mem') || '';
-if (!apiKeyEl.value) setupEl.open = true;
+  /* =========================================================
+     1. DOM
+     ========================================================= */
+  var openrouterKeyInput = document.getElementById('openrouterKey');
+  var tavilyKeyInput     = document.getElementById('tavilyKey');
+  var voiceSelect        = document.getElementById('voiceSelect');
+  var rateInput          = document.getElementById('rateInput');
+  var pitchInput         = document.getElementById('pitchInput');
+  var rateVal            = document.getElementById('rateVal');
+  var pitchVal           = document.getElementById('pitchVal');
+  var memoryInput        = document.getElementById('memoryInput');
+  var startBtn           = document.getElementById('startBtn');
+  var shutUpBtn          = document.getElementById('shutUpBtn');
+  var testVoiceBtn       = document.getElementById('testVoiceBtn');
+  var clearChatBtn       = document.getElementById('clearChatBtn');
+  var statusBar          = document.getElementById('statusBar');
+  var progressFill       = document.getElementById('progressFill');
+  var meterFill          = document.getElementById('meterFill');
+  var meterStatus        = document.getElementById('meterStatus');
+  var eventsCount        = document.getElementById('eventsCount');
+  var eventsList         = document.getElementById('eventsList');
+  var chatEl             = document.getElementById('chat');
+  var chatEmpty          = document.getElementById('chatEmpty');
+  var textInput          = document.getElementById('textInput');
+  var sendBtn            = document.getElementById('sendBtn');
 
-apiKeyEl.onchange = () => localStorage.setItem('openrouter_api_key', apiKeyEl.value.trim());
-memoryEl.oninput = () => localStorage.setItem('jake_mem', memoryEl.value);
+  /* =========================================================
+     2. 常數與狀態
+     ========================================================= */
+  var LS_SETTINGS = 'jake_settings_v1';
+  var LS_EVENTS   = 'jake_events_v1';
+  var LS_VOICE    = 'jake_voice_name_v1';
 
-let isRunning = false, isBusy = false, wakeLock = null, history = [], silenceTimer = null;
+  var FREE_MODELS = [
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-3.5-lightning:free',
+    'openrouter/free'
+  ];
 
-async function keepAwake() {
-try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-}
-function stopAwake() {
-if (wakeLock) { wakeLock.release(); wakeLock = null; }
-}
+  var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-function chime() {
-try {
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-const osc = ctx.createOscillator();
-osc.frequency.value = 950;
-osc.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime + 0.12);
-} catch (e) {}
-}
+  var AI_TIMEOUT_MS  = 8000;
+  var SILENCE_MS     = 1200;
+  var IDLE_MS        = 60000;
+  var ECHO_DELAY_MS  = 600;
 
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const rec = new SpeechRec();
-rec.lang = 'zh-HK';
-rec.continuous = true;
-rec.interimResults = true;
+  var voiceModeActive = false;
+  var speaking        = false;
+  var ignoreSTT       = false;
+  var processing      = false;
+  var stt             = null;
+  var fullBuffer      = '';
+  var silenceTimer    = null;
+  var idleTimer       = null;
+  var idleInterval    = null;
+  var idleStart       = 0;
+  var wakeLock        = null;
+  var speakSeq        = 0;
+  var reminderInterval = null;
 
-const wakeRegex = /^(hey\s*|喂\s*|阿\s*)?(jake|jack|jakes|積|即|職|傑克|傑|j)[，,。！!\s]*/i;
+  var events          = [];
+  var chatHistory     = [];
 
-rec.onresult = (e) => {
-if (isBusy) return;
-clearTimeout(silenceTimer);
-let text = '', final = false;
-for (let i = e.resultIndex; i < e.results.length; i++) {
-text += e.results[i][0].transcript;
-if (e.results[i].isFinal) final = true;
-}
-const clean = text.trim();
-heardEl.textContent = '即時收音：' + clean;
+  /* 音量預覽 */
+  var volCtx          = null;
+  var volStream       = null;
+  var volAnalyser     = null;
+  var volRaf          = null;
 
-// 只要你講完收聲 1.2 秒，就算系統未標記 final 都會自動送出，完全唔使撳掣停
-if (wakeRegex.test(clean)) {
-const triggerSend = () => {
-if (isBusy) return;
-const q = clean.replace(wakeRegex, '').trim();
-chime();
-askJake(q || '我叫你，用廣東話同我打聲招呼並問我有咩幫到手');
-};
-if (final) {
-triggerSend();
-} else {
-silenceTimer = setTimeout(triggerSend, 1200);
-}
-}
-};
+  /* =========================================================
+     3. 工具
+     ========================================================= */
+  function setStatus(text, cls) {
+    statusBar.textContent = text;
+    statusBar.className = 'status-bar' + (cls ? ' ' + cls : '');
+  }
 
-rec.onerror = () => { if (isRunning && !isBusy) setTimeout(startRec, 800); };
-rec.onend = () => { if (isRunning && !isBusy) setTimeout(startRec, 300); };
+  function addUserMsg(text) {
+    if (chatEmpty && chatEmpty.parentNode) {
+      chatEmpty.parentNode.removeChild(chatEmpty);
+      chatEmpty = null;
+    }
+    var d = document.createElement('div');
+    d.className = 'msg user';
+    d.textContent = text;
+    chatEl.appendChild(d);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    return d;
+  }
 
-function startRec() {
-if (!isRunning || isBusy) return;
-try {
-rec.start();
-statusEl.textContent = '👂 Jake 聽緊你... 講「Jake，你嘅問題」收聲即答';
-statusEl.style.color = '#38bdf8';
-} catch (e) {}
-}
+  function addAIMsg(text) {
+    if (chatEmpty && chatEmpty.parentNode) {
+      chatEmpty.parentNode.removeChild(chatEmpty);
+      chatEmpty = null;
+    }
+    var d = document.createElement('div');
+    d.className = 'msg ai';
+    d.textContent = text;
+    chatEl.appendChild(d);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    return d;
+  }
 
-async function askJake(q) {
-const key = apiKeyEl.value.trim();
-if (!key) { alert('請先入 OpenRouter API Key！'); setupEl.open = true; return; }
-isBusy = true;
-clearTimeout(silenceTimer);
-try { rec.stop(); } catch (e) {}
-heardEl.textContent = '';
+  function addSysMsg(text) {
+    if (chatEmpty && chatEmpty.parentNode) {
+      chatEmpty.parentNode.removeChild(chatEmpty);
+      chatEmpty = null;
+    }
+    var d = document.createElement('div');
+    d.className = 'msg sys';
+    d.textContent = text;
+    chatEl.appendChild(d);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
 
-addMsg('你', q, '#38bdf8');
-statusEl.textContent = '⚡ Jake 思考中...';
-statusEl.style.color = '#fbbf24';
+  /* =========================================================
+     4. 設定存取
+     ========================================================= */
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(LS_SETTINGS);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (typeof obj.openrouterKey === 'string') openrouterKeyInput.value = obj.openrouterKey;
+      if (typeof obj.tavilyKey === 'string') tavilyKeyInput.value = obj.tavilyKey;
+      if (typeof obj.memory === 'string') memoryInput.value = obj.memory;
+      if (obj.rate !== undefined) {
+        var r = parseFloat(obj.rate);
+        if (!isNaN(r) && r >= 0.8 && r <= 1.3) rateInput.value = String(r);
+      }
+      if (obj.pitch !== undefined) {
+        var p = parseFloat(obj.pitch);
+        if (!isNaN(p) && p >= 0.7 && p <= 1.2) pitchInput.value = String(p);
+      }
+    } catch (e) {}
+  }
 
-let sys = "你叫 Jake，係用戶最得力、有型嘅香港隨身 AI 拍檔。請用100%純正地道香港廣東話口語回答（多用喺、嘅、咗、呢、唔好、點樣、啦、喎、嘛），嚴禁書面語。回答精簡喺 3 句以內，直接講重點，唔好用任何符號（如星號、井號）。";
-if (memoryEl.value.trim()) sys += " 用戶背景：" + memoryEl.value.trim();
+  function saveSettings() {
+    try {
+      localStorage.setItem(LS_SETTINGS, JSON.stringify({
+        openrouterKey: openrouterKeyInput.value,
+        tavilyKey: tavilyKeyInput.value,
+        memory: memoryInput.value,
+        rate: rateInput.value,
+        pitch: pitchInput.value
+      }));
+    } catch (e) {}
+  }
 
-if (q.includes('記住')) {
-const old = memoryEl.value.trim();
-memoryEl.value = old ? old + '；' + q : q;
-localStorage.setItem('jake_mem', memoryEl.value);
-}
+  function refreshSliderLabels() {
+    rateVal.textContent = parseFloat(rateInput.value).toFixed(2);
+    pitchVal.textContent = parseFloat(pitchInput.value).toFixed(2);
+  }
 
-history.push({ role: "user", content: q });
-if (history.length > 6) history = history.slice(-6);
+  /* =========================================================
+     5. 聲線管理
+     ========================================================= */
+  function populateVoices() {
+    if (!('speechSynthesis' in window)) {
+      voiceSelect.innerHTML = '<option value="">（不支援語音）</option>';
+      return;
+    }
+    var allVoices = window.speechSynthesis.getVoices() || [];
+    var cantoVoices = [];
+    for (var i = 0; i < allVoices.length; i++) {
+      var v = allVoices[i];
+      var lang = (v.lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-hk' || lang === 'zh-yue' || lang.indexOf('zh-yue') === 0 ||
+          /sinji|cantonese|danny|廣東話|粵語|粤语/i.test(v.name)) {
+        cantoVoices.push(v);
+      }
+    }
 
-const url = "https://openrouter.ai" + "/api/v1/chat/completions";
-const models = ["google/gemma-4-31b-it:free", "z-ai/glm-5.3:free", "openrouter/free"];
+    voiceSelect.innerHTML = '';
+    if (cantoVoices.length === 0) {
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '（系統暫無粵語聲線）';
+      voiceSelect.appendChild(opt);
+      return;
+    }
 
-for (let m of models) {
-try {
-const controller = new AbortController();
-const timeoutId = setTimeout(() => controller.abort(), 12000);
-const res = await fetch(url, {
-method: "POST",
-signal: controller.signal,
-headers: {
-"Authorization": "Bearer " + key,
-"HTTP-Referer": window.location.href,
-"X-Title": "JAKE Cantonese AI",
-"Content-Type": "application/json"
-},
-body: JSON.stringify({
-model: m,
-reasoning: { effort: "low" },
-messages: [{ role: "system", content: sys }, ...history]
-})
-});
-clearTimeout(timeoutId);
-const json = await res.json();
-if (!res.ok) continue;
+    var savedName = '';
+    try { savedName = localStorage.getItem(LS_VOICE) || ''; } catch (e) {}
 
-let ans = json.choices[0].message.content.replace(/[*#_~`()（）【】\[\]]/g, '').trim();
-history.push({ role: "assistant", content: ans });
-addMsg('Jake', ans, '#f8fafc');
-speak(ans, false);
-return;
-} catch (err) {}
-}
+    var foundSaved = false;
+    for (var j = 0; j < cantoVoices.length; j++) {
+      var cv = cantoVoices[j];
+      var opt2 = document.createElement('option');
+      opt2.value = cv.name;
+      opt2.textContent = cv.name + ' (' + (cv.lang || 'zh-HK') + ')';
+      voiceSelect.appendChild(opt2);
+      if (savedName && cv.name === savedName) foundSaved = true;
+    }
+    if (foundSaved) voiceSelect.value = savedName;
+  }
 
-statusEl.textContent = '❌ 免費伺服器暫時繁忙，請幾秒後再試';
-statusEl.style.color = '#ef4444';
-isBusy = false;
-if (isRunning) setTimeout(startRec, 2000);
-}
+  function pickVoice() {
+    var voices = window.speechSynthesis.getVoices() || [];
+    var selectedName = voiceSelect.value;
+    if (selectedName) {
+      for (var i = 0; i < voices.length; i++) {
+        if (voices[i].name === selectedName) return voices[i];
+      }
+    }
+    for (var j = 0; j < voices.length; j++) {
+      var v = voices[j];
+      var lang = (v.lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-hk' || lang === 'zh-yue' ||
+          /sinji|cantonese|danny|廣東話|粵語/i.test(v.name)) {
+        return v;
+      }
+    }
+    return null;
+  }
 
-function speak(text, isTest) {
-if (!isTest) {
-statusEl.textContent = '🗣️ Jake 回答緊你...';
-statusEl.style.color = '#c084fc';
-}
-window.speechSynthesis.cancel();
-const u = new SpeechSynthesisUtterance(text);
-u.lang = 'zh-HK';
-u.rate = 1.08;
-const timer = setTimeout(() => doneSpeak(isTest), 15000);
-u.onend = () => { clearTimeout(timer); doneSpeak(isTest); };
-u.onerror = () => { clearTimeout(timer); doneSpeak(isTest); };
-window.speechSynthesis.speak(u);
-}
+  function cleanForSpeech(text) {
+    if (!text) return '';
+    var t = String(text);
+    t = t.replace(/[*#`_~>|]/g, '');
+    t = t.replace(/\[[^\]]*\]/g, '');
+    t = t.replace(/[（）()【】\[\]{}「」『』<>《》〈〉]/g, '');
+    t = t.replace(/^\s*[-•·]\s*/gm, '');
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+    t = t.replace(/\s+/g, ' ');
+    return t.trim();
+  }
 
-function doneSpeak(isTest) {
-if (isTest) return;
-isBusy = false;
-if (isRunning) startRec();
-else statusEl.textContent = '狀態：已停止';
-}
+  function unlockTTS() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.lang = 'zh-HK';
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
 
-function addMsg(who, text, color) {
-const d = document.createElement('div');
-d.style.color = color;
-d.style.marginBottom = '8px';
-d.innerHTML = '<b>' + who + '：</b>' + text;
-chatEl.appendChild(d);
-chatEl.scrollTop = chatEl.scrollHeight;
-}
+  /* =========================================================
+     6. 朗讀
+     ========================================================= */
+  function speakActual(text, onDone) {
+    if (!('speechSynthesis' in window)) {
+      if (onDone) onDone();
+      return;
+    }
+    var clean = cleanForSpeech(text);
+    if (!clean) {
+      if (onDone) onDone();
+      return;
+    }
 
-testBtn.onclick = () => speak("Hello 老友，我係 Jake，講完問題收聲我就會即刻答你，完全唔使撳掣！", true);
-clearBtn.onclick = () => { history = []; chatEl.innerHTML = ''; statusEl.textContent = '🗑️ 已清除對話記憶'; };
+    var seq = ++speakSeq;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
 
-mainBtn.onclick = async () => {
-if (!apiKeyEl.value.trim()) { alert('請先貼上 OpenRouter API Key！'); setupEl.open = true; return; }
-if (!isRunning) {
-const u = new SpeechSynthesisUtterance('');
-u.lang = 'zh-HK';
-window.speechSynthesis.speak(u);
-await keepAwake();
-isRunning = true;
-isBusy = false;
-mainBtn.textContent = '停止 Jake 全自動待機';
-mainBtn.classList.add('stop');
-startRec();
-} else {
-isRunning = false;
-isBusy = false;
-clearTimeout(silenceTimer);
-stopAwake();
-try { rec.stop(); } catch (e) {}
-window.speechSynthesis.cancel();
-mainBtn.textContent = '啟動 Jake 全自動待機';
-mainBtn.classList.remove('stop');
-statusEl.textContent = '狀態：已停止';
-heardEl.textContent = '即時收音：...';
-}
-};
+    var u = new SpeechSynthesisUtterance(clean);
+    var voice = pickVoice();
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang || 'zh-HK';
+    } else {
+      u.lang = 'zh-HK';
+    }
 
-sendBtn.onclick = () => {
-const t = textInput.value.trim();
-if (t) { textInput.value = ''; askJake(t); }
-};
-textInput.onkeypress = (e) => { if (e.key === 'Enter') sendBtn.click(); };
+    var r = parseFloat(rateInput.value);
+    if (isNaN(r)) r = 1.0;
+    var p = parseFloat(pitchInput.value);
+    if (isNaN(p)) p = 0.95;
+    u.rate = r;
+    u.pitch = p;
+    u.volume = 1;
+
+    var done = false;
+    var pauseCheckTimer = null;
+
+    function finish() {
+      if (done) return;
+      done = true;
+      if (pauseCheckTimer) {
+        clearInterval(pauseCheckTimer);
+        pauseCheckTimer = null;
+      }
+      if (seq === speakSeq && onDone) {
+        onDone();
+      }
+    }
+
+    u.onend = finish;
+    u.onerror = finish;
+
+    try {
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      finish();
+      return;
+    }
+
+    /* 防暫停機制 */
+    pauseCheckTimer = setInterval(function () {
+      try {
+        if (window.speechSynthesis && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }, 5000);
+
+    /* 18 秒保底 */
+    setTimeout(function () {
+      if (!done && seq === speakSeq) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        finish();
+      }
+    }, 18000);
+
+    /* 文本長度估算 */
+    var est = 2000 + clean.length * 450;
+    setTimeout(function () {
+      if (!done && seq === speakSeq) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        finish();
+      }
+    }, est + 5000);
+  }
+
+  /* =========================================================
+     7. 提示音
+     ========================================================= */
+  function getAudioCtx() {
+    if (!volCtx) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        volCtx = new AC();
+      } catch (e) { return null; }
+    }
+    if (volCtx.state === 'suspended') {
+      try { volCtx.resume(); } catch (e) {}
+    }
+    return volCtx;
+  }
+
+  function playDing() {
+    try {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(950, t0);
+      osc.frequency.exponentialRampToValueAtTime(1300, t0 + 0.12);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.42);
+    } catch (e) {}
+  }
+
+  function playReminderChime() {
+    try {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var t0 = ctx.currentTime;
+      var notes = [880, 1100, 1320];
+      for (var i = 0; i < notes.length; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[i], t0 + i * 0.15);
+        gain.gain.setValueAtTime(0.0001, t0 + i * 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.28, t0 + i * 0.15 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.15 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0 + i * 0.15);
+        osc.stop(t0 + i * 0.15 + 0.4);
+      }
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     8. 音量預覽
+     ========================================================= */
+  function startVolumeMonitor() {
+    if (volAnalyser) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function (stream) {
+      volStream = stream;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var src = ctx.createMediaStreamSource(stream);
+      volAnalyser = ctx.createAnalyser();
+      volAnalyser.fftSize = 512;
+      volAnalyser.smoothingTimeConstant = 0.3;
+      src.connect(volAnalyser);
+      monitorVolumeLoop();
+    }).catch(function () {
+      /* 忽略 */
+    });
+  }
+
+  function monitorVolumeLoop() {
+    if (!volAnalyser) return;
+    var data = new Uint8Array(volAnalyser.fftSize);
+    try {
+      volAnalyser.getByteTimeDomainData(data);
+    } catch (e) { return; }
+    var maxDev = 0;
+    for (var i = 0; i < data.length; i++) {
+      var dev = Math.abs(data[i] - 128);
+      if (dev > maxDev) maxDev = dev;
+    }
+    var pct = Math.round((maxDev / 128) * 100);
+    meterFill.style.width = pct + '%';
+    volRaf = requestAnimationFrame(monitorVolumeLoop);
+  }
+
+  function stopVolumeMonitor() {
+    if (volRaf) {
+      cancelAnimationFrame(volRaf);
+      volRaf = null;
+    }
+    volAnalyser = null;
+    if (volStream) {
+      try { volStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      volStream = null;
+    }
+    meterFill.style.width = '0%';
+  }
+
+  /* =========================================================
+     9. 60 秒閒置計時
+     ========================================================= */
+  function resetIdleTimer() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    if (idleInterval) { clearInterval(idleInterval); idleInterval = null; }
+
+    idleStart = Date.now();
+    updateIdleProgress();
+
+    idleInterval = setInterval(updateIdleProgress, 200);
+    idleTimer = setTimeout(function () {
+      idleSleep();
+    }, IDLE_MS);
+  }
+
+  function updateIdleProgress() {
+    var elapsed = Date.now() - idleStart;
+    var remaining = Math.max(0, IDLE_MS - elapsed);
+    var pct = (remaining / IDLE_MS) * 100;
+    progressFill.style.width = pct + '%';
+  }
+
+  function stopIdleTimer() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    if (idleInterval) { clearInterval(idleInterval); idleInterval = null; }
+    progressFill.style.width = '0%';
+  }
+
+  function idleSleep() {
+    stopIdleTimer();
+    if (stt) {
+      try { stt.abort(); } catch (e) {}
+      stt = null;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    releaseWakeLock();
+    voiceModeActive = false;
+    speaking = false;
+    ignoreSTT = false;
+    processing = false;
+    stopVolumeMonitor();
+    meterStatus.textContent = '待機';
+    startBtn.textContent = '▶ 啟動 100% 免動手模式';
+    startBtn.className = '';
+    setStatus('⏸️ 60 秒冇人講嘢，已自動休眠（撳掣再啟動）');
+    addSysMsg('💤 60 秒冇動靜，自動關咪休眠。');
+  }
+
+  /* =========================================================
+     10. Screen Wake Lock
+     ========================================================= */
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        try {
+          lock.addEventListener('release', function () { wakeLock = null; });
+        } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      try { wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && voiceModeActive && !wakeLock) {
+      requestWakeLock();
+    }
+  });
+
+  /* =========================================================
+     11. STT
+     ========================================================= */
+  var WAKE_REGEX = /^(hey\s*|喂\s*|阿\s*)?(jake|jack|jakes|積|即|職|傑克|傑|j)[，,。！!\s]*/i;
+  var STOP_CMD_REGEX = /^(停|收聲|收声|stop|quiet|唔好講|別講|别讲)$/i;
+
+  function startSTT() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      addSysMsg('⚠️ 呢個瀏覽器唔支援語音辨識，請用打字輸入。');
+      return;
+    }
+
+    if (stt) {
+      try { stt.abort(); } catch (e) {}
+      stt = null;
+    }
+
+    try {
+      stt = new SR();
+    } catch (e) {
+      addSysMsg('⚠️ 語音辨識建立失敗：' + e.message);
+      return;
+    }
+
+    stt.lang = 'zh-HK';
+    stt.continuous = true;
+    stt.interimResults = true;
+    stt.maxAlternatives = 1;
+
+    stt.onresult = function (event) {
+      var text = '';
+      for (var i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
+      }
+
+      if (ignoreSTT) {
+        /* TTS 期間只檢查停止命令 */
+        if (speaking && /(jake|jack|積|傑克)\s*[，,。！!]?\s*(停|收聲|收声|stop|quiet)/i.test(text)) {
+          stopSpeaking();
+          fullBuffer = '';
+        }
+        return;
+      }
+
+      fullBuffer = text;
+      if (silenceTimer) clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(onSilenceEnd, SILENCE_MS);
+      resetIdleTimer();
+    };
+
+    stt.onerror = function (e) {
+      var err = (e && e.error) ? e.error : 'unknown';
+      if (err === 'no-speech' || err === 'aborted') {
+        /* 正常 */
+      } else if (err === 'not-allowed' || err === 'service-not-allowed') {
+        addSysMsg('⚠️ 咪高峰權限被拒，請喺 Safari 設定入面開放。');
+        voiceModeActive = false;
+        startBtn.textContent = '▶ 啟動 100% 免動手模式';
+        startBtn.className = '';
+        setStatus('咪高峰權限被拒', 'error');
+      } else {
+        addSysMsg('⚠️ 語音辨識錯誤：' + err);
+      }
+    };
+
+    stt.onend = function () {
+      stt = null;
+      if (voiceModeActive && !speaking && !processing && !ignoreSTT) {
+        setTimeout(function () {
+          if (voiceModeActive && !speaking && !processing && !ignoreSTT && !stt) {
+            startSTT();
+          }
+        }, 300);
+      }
+    };
+
+    try {
+      stt.start();
+      meterStatus.textContent = '收音中';
+    } catch (e) {
+      addSysMsg('⚠️ 語音辨識啟動失敗：' + e.message);
+    }
+  }
+
+  function stopSTT() {
+    if (stt) {
+      try { stt.abort(); } catch (e) {}
+      stt = null;
+    }
+    if (silenceTimer) {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
+    }
+    meterStatus.textContent = '待機';
+  }
+
+  function onSilenceEnd() {
+    silenceTimer = null;
+    var text = fullBuffer.trim();
+    fullBuffer = '';
+
+    if (!text) return;
+    if (speaking || ignoreSTT || processing) return;
+
+    var m = text.match(WAKE_REGEX);
+    if (!m) {
+      /* 冇喚醒詞，忽略 */
+      return;
+    }
+
+    var question = text.substring(m[0].length).trim();
+    if (!question) return;
+
+    /* 停止命令 */
+    if (STOP_CMD_REGEX.test(question)) {
+      stopSpeaking();
+      addSysMsg('🤫 已收聲。');
+      return;
+    }
+
+    /* 觸發流程 */
+    processing = true;
+    stopSTT();
+    playDing();
+    handleQuestion(question).then(function () {
+      processing = false;
+    });
+  }
+
+  /* =========================================================
+     12. TTS 播放（含回音防護）
+     ========================================================= */
+  function startTTS(text, onDone) {
+    speaking = true;
+    ignoreSTT = true;
+    fullBuffer = '';
+    if (silenceTimer) {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
+    }
+    meterStatus.textContent = '靜音';
+    setStatus('🗣️ Jake 講緊嘢…', 'speaking');
+
+    speakActual(text, function () {
+      speaking = false;
+      /* 600ms 回音防護 */
+      setTimeout(function () {
+        ignoreSTT = false;
+        fullBuffer = '';
+        if (voiceModeActive) {
+          startSTT();
+          resetIdleTimer();
+          setStatus('🎙️ 聽緊你講嘢…', 'listening');
+        }
+        if (onDone) onDone();
+      }, ECHO_DELAY_MS);
+    });
+  }
+
+  function stopSpeaking() {
+    speakSeq++;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    speaking = false;
+    ignoreSTT = false;
+    fullBuffer = '';
+    if (voiceModeActive) {
+      setTimeout(function () {
+        if (voiceModeActive && !stt && !processing) {
+          startSTT();
+          resetIdleTimer();
+          setStatus('🎙️ 聽緊你講嘢…', 'listening');
+        }
+      }, 300);
+    }
+  }
+
+  /* =========================================================
+     13. 免費香港 API
+     ========================================================= */
+  var MTR_STATIONS = {
+    '觀塘': 'KTL/KWT', '九龍塘': 'KTL/KOT', '旺角': 'KTL/MOK', '太子': 'KTL/PRA',
+    '樂富': 'KTL/LOF', '黃大仙': 'KTL/WTS', '鑽石山': 'KTL/DIH', '彩虹': 'KTL/CHH',
+    '九龍灣': 'KTL/KOB', '牛頭角': 'KTL/NTK', '藍田': 'KTL/LAT', '油塘': 'KTL/YAT',
+    '調景嶺': 'KTL/TIH', '尖沙咀': 'TWL/TST', '佐敦': 'TWL/JOR', '油麻地': 'TWL/YMT',
+    '金鐘': 'TWL/ADM', '中環': 'TWL/CEN', '灣仔': 'ISL/WAC', '銅鑼灣': 'ISL/CAB',
+    '天后': 'ISL/TIH', '北角': 'ISL/NOP', '鰂魚涌': 'ISL/QUB', '太古': 'ISL/TAK',
+    '紅磡': 'EAL/HUH', '沙田': 'EAL/SHT', '大圍': 'EAL/TAW', '九龍': 'EAL/KOW',
+    '啟德': 'TML/KAT', '宋皇臺': 'TML/SOH', '土瓜灣': 'TML/TOW', '何文田': 'TML/HOM',
+    '將軍澳': 'TKL/TKO', '坑口': 'TKL/HAN', '寶琳': 'TKL/POA', '東涌': 'TCL/TUC',
+    '香港': 'TCL/HOK', '青衣': 'TCL/TSY'
+  };
+
+  var CURRENCY_MAP = [
+    { names: ['日圓', '日元', 'yen'], code: 'JPY', per100: true },
+    { names: ['美金', '美元', 'usd'], code: 'USD', per100: false },
+    { names: ['歐羅', '歐元', 'euro'], code: 'EUR', per100: false },
+    { names: ['英鎊', 'gbp'], code: 'GBP', per100: false },
+    { names: ['人民幣', '人仔', 'rmb'], code: 'CNY', per100: false },
+    { names: ['韓圜', '韓元', 'won'], code: 'KRW', per100: true }
+  ];
+
+  function fetchJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fetchWeather() {
+    return fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc')
+      .then(function (data) {
+        var t = data.temperature && data.temperature.data ? data.temperature.data : [];
+        var h = data.humidity && data.humidity.data ? data.humidity.data : [];
+        var lines = ['【香港天文台即時天氣】'];
+        var tItems = [];
+        for (var i = 0; i < t.length; i++) {
+          if (/香港天文台|觀塘/.test(t[i].place || '')) {
+            tItems.push(t[i].place + ' ' + t[i].value + '°C');
+          }
+        }
+        if (tItems.length === 0 && t.length > 0) {
+          for (var k = 0; k < Math.min(3, t.length); k++) {
+            tItems.push(t[k].place + ' ' + t[k].value + '°C');
+          }
+        }
+        lines.push('氣溫：' + (tItems.join('，') || '無資料'));
+        var hItems = [];
+        for (var j = 0; j < h.length; j++) {
+          if (/香港天文台|觀塘/.test(h[j].place || '')) {
+            hItems.push(h[j].place + ' ' + h[j].value + '%');
+          }
+        }
+        if (hItems.length === 0 && h.length > 0) {
+          hItems.push(h[0].place + ' ' + h[0].value + '%');
+        }
+        lines.push('濕度：' + (hItems.join('，') || '無資料'));
+        return lines.join('；');
+      }).catch(function (e) {
+        return '【天氣 API 失敗】' + e.message;
+      });
+  }
+
+  function fetchMTR(question) {
+    var station = null;
+    var lineCode = null;
+    for (var name in MTR_STATIONS) {
+      if (question.indexOf(name) !== -1) {
+        station = name;
+        var parts = MTR_STATIONS[name].split('/');
+        lineCode = parts[0];
+        break;
+      }
+    }
+    if (!station) return Promise.resolve(null);
+    var staCode = MTR_STATIONS[station].split('/')[1];
+    var url = 'https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=' + lineCode + '&sta=' + staCode;
+    return fetchJSON(url).then(function (data) {
+      var key = lineCode + '-' + staCode;
+      var block = data && data.data ? data.data[key] : null;
+      if (!block) return '【港鐵 ' + station + '】暫時冇到站資料';
+      var lines = ['【港鐵 ' + station + ' 實時到站】'];
+      ['UP', 'DOWN'].forEach(function (dir) {
+        var arr = block[dir];
+        if (!arr || !arr.length) return;
+        var times = [];
+        for (var i = 0; i < Math.min(3, arr.length); i++) {
+          var t = arr[i];
+          if (t.ttnt !== undefined && t.ttnt !== null) {
+            times.push(t.ttnt + ' 分鐘');
+          }
+        }
+        if (times.length) {
+          lines.push((dir === 'UP' ? '上行' : '下行') + '：' + times.join(' / '));
+        }
+      });
+      return lines.join('；');
+    }).catch(function (e) {
+      return '【港鐵 API 失敗】' + e.message;
+    });
+  }
+
+  function fetchKMB(question) {
+    var m = question.match(/(?:巴士|九巴|kmb|bus|路線|線)\s*(\d+[A-Z]?|N\d+[A-Z]?)/i) ||
+            question.match(/(\d+[A-Z]?|N\d+[A-Z]?)\s*(?:號|線|巴士|九巴)/i);
+    if (!m) return Promise.resolve(null);
+    var route = m[1].toUpperCase();
+    var url = 'https://data.etabus.gov.hk/v1/transport/kmb/route-eta/' + route + '/1';
+    return fetchJSON(url).then(function (data) {
+      var arr = data && data.data ? data.data : [];
+      if (!arr.length) return '【九巴 ' + route + ' 號】暫時冇到站資料';
+      var times = [];
+      for (var i = 0; i < Math.min(3, arr.length); i++) {
+        var eta = arr[i].eta;
+        if (!eta) continue;
+        var etaDate = new Date(eta);
+        var diff = Math.round((etaDate.getTime() - Date.now()) / 60000);
+        if (diff < 0) diff = 0;
+        times.push(diff + ' 分鐘');
+      }
+      return '【九巴 ' + route + ' 號 實時到站】' + (times.join(' / ') || '冇資料');
+    }).catch(function (e) {
+      return '【九巴 API 失敗】' + e.message;
+    });
+  }
+
+  function fetchCurrency(question) {
+    var code = null;
+    var per100 = false;
+    for (var i = 0; i < CURRENCY_MAP.length; i++) {
+      var item = CURRENCY_MAP[i];
+      for (var j = 0; j < item.names.length; j++) {
+        if (question.indexOf(item.names[j]) !== -1) {
+          code = item.code;
+          per100 = item.per100;
+          break;
+        }
+      }
+      if (code) break;
+    }
+    if (!code) return Promise.resolve(null);
+    return fetchJSON('https://open.er-api.com/v6/latest/' + code).then(function (data) {
+      var hkd = data && data.rates ? data.rates.HKD : null;
+      if (!hkd) return '【匯率 API】' + code + ' 換港幣失敗';
+      var rate;
+      var label;
+      if (per100) {
+        rate = (hkd * 100).toFixed(3);
+        label = '每 100 ' + code + ' = ' + rate + ' HKD';
+      } else {
+        rate = hkd.toFixed(4);
+        label = '1 ' + code + ' = ' + rate + ' HKD';
+      }
+      return '【即時匯率】' + label;
+    }).catch(function (e) {
+      return '【匯率 API 失敗】' + e.message;
+    });
+  }
+
+  function fetchTavily(question) {
+    var key = tavilyKeyInput.value.trim();
+    if (!key) return Promise.resolve(null);
+    return fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: key,
+        query: question,
+        search_depth: 'basic',
+        max_results: 3
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var results = data && data.results ? data.results : [];
+      if (!results.length) return null;
+      var lines = ['【Tavily 網絡搜尋結果】'];
+      for (var i = 0; i < results.length; i++) {
+        var rr = results[i];
+        var snippet = (rr.content || '').replace(/\s+/g, ' ').slice(0, 200);
+        lines.push((i + 1) + '. ' + (rr.title || '') + ' — ' + snippet);
+      }
+      return lines.join('\n');
+    }).catch(function (e) {
+      return '【Tavily 搜尋失敗】' + e.message;
+    });
+  }
+
+  function gatherContext(question) {
+    var tasks = [];
+
+    if (/天氣|幾多度|落雨|氣溫|濕度/.test(question)) {
+      tasks.push(fetchWeather());
+    }
+    if (/地鐵|港鐵|MTR|站|到站/i.test(question)) {
+      var p = fetchMTR(question);
+      if (p) tasks.push(p);
+    }
+    if (/巴士|九巴|kmb/i.test(question)) {
+      var k = fetchKMB(question);
+      if (k) tasks.push(k);
+    }
+    if (/匯率|兌|日圓|日元|美金|美元|歐羅|歐元|英鎊|人民幣|人仔|韓圜|韓元/.test(question)) {
+      var c = fetchCurrency(question);
+      if (c) tasks.push(c);
+    }
+    if (tavilyKeyInput.value.trim() && /查|搵|搜尋|最新|新聞|幾錢|價格|股價|邊間|推薦|餐廳|今日|賽果/.test(question)) {
+      tasks.push(fetchTavily(question));
+    }
+
+    if (tasks.length === 0) return Promise.resolve('');
+
+    return Promise.all(tasks.map(function (p) {
+      return p.then(function (v) { return v; }, function () { return null; });
+    })).then(function (results) {
+      var parts = [];
+      for (var i = 0; i < results.length; i++) {
+        if (results[i]) parts.push(results[i]);
+      }
+      return parts.join('\n\n');
+    });
+  }
+
+  /* =========================================================
+     14. AI
+     ========================================================= */
+  function getHKNowInfo() {
+    var now = new Date();
+    var hkMs = now.getTime() + 8 * 3600000;
+    var hk = new Date(hkMs);
+    var y = hk.getUTCFullYear();
+    var mo = String(hk.getUTCMonth() + 1).padStart(2, '0');
+    var d = String(hk.getUTCDate()).padStart(2, '0');
+    var h = String(hk.getUTCHours()).padStart(2, '0');
+    var mi = String(hk.getUTCMinutes()).padStart(2, '0');
+    var s = String(hk.getUTCSeconds()).padStart(2, '0');
+    var dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+    var wd = dayNames[hk.getUTCDay()];
+    return {
+      iso: y + '-' + mo + '-' + d + 'T' + h + ':' + mi + ':' + s + '+08:00',
+      text: y + '-' + mo + '-' + d + ' ' + h + ':' + mi + ' (星期' + wd + ')'
+    };
+  }
+
+  function buildSystemPrompt(context) {
+    var nowInfo = getHKNowInfo();
+    var mem = memoryInput.value.trim() || '（暫時無特別記憶）';
+    var lines = [
+      '你叫 JAKE，係一個香港人嘅隨身廣東話 AI 語音助手，100% 免動手服務用戶。',
+      '',
+      '【語言規定】',
+      '1. 必須用自然、有邏輯、清楚易明嘅香港廣東話口語回答，好似朋友日常傾偈。',
+      '2. 多用廣東話詞彙：喺、嘅、咗、呢、唔好、點樣、幾好、啦、喎、嘛、咁、佢、啲、冇、睇、俾。',
+      '3. 嚴禁書面語或普通話文法（例如：非常、進行、如何、什麼、沒有、可以、請、我們、這個、那個）。',
+      '4. 回答精簡，最多 3 句以內，直接講重點。',
+      '5. 絕對唔可以用任何 Markdown 符號（星號、井號、括號、粗體、項目符號等）。',
+      '6. 回答會被直接朗讀出嚟，唔好加任何表情符號或格式。',
+      '7. 如果有即時數據，嚴格根據數據回答，唔好自己編。',
+      '',
+      '【而家時間（香港）】',
+      nowInfo.text,
+      'ISO：' + nowInfo.iso,
+      '',
+      '【用戶個人記憶庫】',
+      mem
+    ];
+
+    if (context && context.trim()) {
+      lines.push('');
+      lines.push('【即時數據（必須優先採用）】');
+      lines.push(context.trim());
+    }
+
+    lines.push('');
+    lines.push('【隱藏標記規則（用戶睇唔到，但係前端會解析）】');
+    lines.push('- 如果用戶講「記低」、「約咗」、「提醒我」、「mark 低」等，喺回覆最後另起一行加：');
+    lines.push('  [SAVE_EVENT|事件簡短標題|YYYY-MM-DDTHH:mm:00+08:00]');
+    lines.push('- 日期時間必須用上面嘅香港時間做基準換算，格式必須係 YYYY-MM-DDTHH:mm:00+08:00。');
+    lines.push('- 如果用戶講「取消…約會」、「刪走…行程」、「清空所有約會」等：');
+    lines.push('  [DEL_EVENT|關鍵字] 或 [DEL_EVENT|ALL]');
+    lines.push('- 標記要放喺最後一行，用户唔會見到。');
+
+    return lines.join('\n');
+  }
+
+  function getReferer() {
+    try {
+      if (location.origin && location.origin !== 'null') return location.origin;
+    } catch (e) {}
+    return 'https://jake-ai.local';
+  }
+
+  function fetchWithAbort(url, options, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var controller = new AbortController();
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        try { controller.abort(); } catch (e) {}
+        reject(new Error('TIMEOUT'));
+      }, timeoutMs);
+
+      var opts = {};
+      for (var k in options) {
+        if (Object.prototype.hasOwnProperty.call(options, k)) opts[k] = options[k];
+      }
+      opts.signal = controller.signal;
+
+      fetch(url, opts).then(function (r) {
+        clearTimeout(timer);
+        resolve(r);
+      }).catch(function (err) {
+        clearTimeout(timer);
+        if (timedOut || (err && err.name === 'AbortError')) reject(new Error('TIMEOUT'));
+        else reject(err);
+      });
+    });
+  }
+
+  function callAI(question, context) {
+    var key = openrouterKeyInput.value.trim();
+    if (!key) {
+      addSysMsg('⚠️ 仲未填 OpenRouter API Key，請打開設定填返。');
+      return Promise.resolve(null);
+    }
+
+    var sys = buildSystemPrompt(context);
+    var recent = chatHistory.slice(-6);
+    var messages = [{ role: 'system', content: sys }].concat(recent);
+    messages.push({ role: 'user', content: question });
+
+    var attempt = 0;
+    var lastErr = null;
+
+    function tryNext() {
+      if (attempt >= FREE_MODELS.length) return Promise.resolve(null);
+      var model = FREE_MODELS[attempt];
+      attempt++;
+
+      var body = {
+        model: model,
+        messages: messages,
+        reasoning: { effort: 'low' }
+      };
+
+      return fetchWithAbort(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + key,
+          'HTTP-Referer': getReferer(),
+          'X-Title': 'JAKE Cantonese AI Partner',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      }, AI_TIMEOUT_MS).then(function (r) {
+        if (!r.ok) {
+          lastErr = { status: r.status };
+          return tryNext();
+        }
+        return r.json().then(function (data) {
+          var content = '';
+          try { content = data.choices[0].message.content; } catch (e) { content = ''; }
+          content = (content || '').trim();
+          if (!content) { lastErr = { empty: true }; return tryNext(); }
+          return content;
+        });
+      }).catch(function (err) {
+        lastErr = { message: err && err.message ? err.message : String(err) };
+        return tryNext();
+      });
+    }
+
+    return tryNext().then(function (reply) {
+      if (reply) return reply;
+
+      if (lastErr && (lastErr.status === 401 || lastErr.status === 403)) {
+        addSysMsg('⚠️ API Key 無效，請檢查。');
+      } else if (lastErr && lastErr.message === 'TIMEOUT') {
+        addSysMsg('⚠️ 三個免費模型都超時（8 秒），請再試一次。');
+      } else {
+        addSysMsg('⚠️ AI 全部模型失敗，請檢查網絡或 API Key。');
+      }
+      return null;
+    });
+  }
+
+  /* =========================================================
+     15. 隱藏標記解析
+     ========================================================= */
+  function parseMarkers(text) {
+    var result = { cleanText: text, saveEvent: null, delEvent: null };
+    if (!text) return result;
+
+    var saveMatch = text.match(/\[SAVE_EVENT\|([^|\]]+)\|([^\]]+)\]/);
+    if (saveMatch) {
+      result.saveEvent = {
+        title: saveMatch[1].trim(),
+        datetime: saveMatch[2].trim()
+      };
+      text = text.replace(saveMatch[0], '');
+    }
+
+    var delMatch = text.match(/\[DEL_EVENT\|([^\]]+)\]/);
+    if (delMatch) {
+      result.delEvent = delMatch[1].trim();
+      text = text.replace(delMatch[0], '');
+    }
+
+    text = text.replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    result.cleanText = text;
+    return result;
+  }
+
+  /* =========================================================
+     16. 約會清單
+     ========================================================= */
+  function loadEvents() {
+    try {
+      var raw = localStorage.getItem(LS_EVENTS);
+      events = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(events)) events = [];
+    } catch (e) { events = []; }
+  }
+
+  function saveEvents() {
+    try { localStorage.setItem(LS_EVENTS, JSON.stringify(events)); } catch (e) {}
+  }
+
+  function addEvent(title, datetime) {
+    var ev = {
+      id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      title: title,
+      datetime: datetime,
+      alerted: false
+    };
+    events.push(ev);
+    events.sort(function (a, b) {
+      return new Date(a.datetime) - new Date(b.datetime);
+    });
+    saveEvents();
+    renderEvents();
+    return ev;
+  }
+
+  function deleteEventById(id) {
+    events = events.filter(function (e) { return e.id !== id; });
+    saveEvents();
+    renderEvents();
+  }
+
+  function deleteEventsByKeyword(kw) {
+    if (kw === 'ALL') {
+      events = [];
+    } else {
+      events = events.filter(function (e) {
+        return e.title.indexOf(kw) === -1;
+      });
+    }
+    saveEvents();
+    renderEvents();
+  }
+
+  function formatCountdown(targetMs) {
+    var diff = targetMs - Date.now();
+    if (diff <= 0) return '已經過咗';
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    if (days > 0) return '仲有 ' + days + ' 日 ' + hours + ' 小時';
+    if (hours > 0) return '仲有 ' + hours + ' 小時 ' + mins + ' 分鐘';
+    if (mins > 0) return '仲有 ' + mins + ' 分鐘';
+    return '就嚟到啦！';
+  }
+
+  function renderEvents() {
+    eventsCount.textContent = events.length;
+    if (events.length === 0) {
+      eventsList.innerHTML = '<div class="events-empty">暫時冇約會，試下講「Jake 記低 聽日下晝三點見客」</div>';
+      return;
+    }
+
+    eventsList.innerHTML = '';
+    var now = Date.now();
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      var target = new Date(ev.datetime).getTime();
+      var diffMs = target - now;
+      var item = document.createElement('div');
+      item.className = 'event-item';
+      if (ev.alerted) item.className += ' alerted';
+      else if (diffMs > 0 && diffMs < 3600000) item.className += ' soon';
+
+      var info = document.createElement('div');
+      info.className = 'event-info';
+
+      var titleDiv = document.createElement('div');
+      titleDiv.className = 'event-title';
+      titleDiv.textContent = ev.title;
+
+      var countDiv = document.createElement('div');
+      countDiv.className = 'event-countdown';
+      countDiv.textContent = isNaN(target) ? '時間無效' : formatCountdown(target);
+
+      info.appendChild(titleDiv);
+      info.appendChild(countDiv);
+
+      var delBtn = document.createElement('button');
+      delBtn.className = 'event-del';
+      delBtn.textContent = '完成';
+      (function (id) {
+        delBtn.addEventListener('click', function () {
+          deleteEventById(id);
+        });
+      })(ev.id);
+
+      item.appendChild(info);
+      item.appendChild(delBtn);
+      eventsList.appendChild(item);
+    }
+  }
+
+  function startReminderChecker() {
+    if (reminderInterval) return;
+    reminderInterval = setInterval(checkReminders, 30000);
+    checkReminders();
+  }
+
+  function stopReminderChecker() {
+    if (reminderInterval) {
+      clearInterval(reminderInterval);
+      reminderInterval = null;
+    }
+  }
+
+  function checkReminders() {
+    var now = Date.now();
+    var changed = false;
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev.alerted) continue;
+      var t = new Date(ev.datetime).getTime();
+      if (isNaN(t)) continue;
+      var diff = t - now;
+      if (diff >= 29 * 60000 && diff <= 30 * 60000) {
+        ev.alerted = true;
+        changed = true;
+        fireReminder(ev);
+      }
+    }
+    if (changed) {
+      saveEvents();
+      renderEvents();
+    }
+  }
+
+  function fireReminder(ev) {
+    playReminderChime();
+    var msg = '老友提提你，仲有半個鐘就到「' + ev.title + '」啦，準備出門口未？';
+    addSysMsg('⏰ 語音提醒：' + msg);
+    setTimeout(function () {
+      /* 若語音模式中，暫時唔打擾；否則直接朗讀 */
+      if (!speaking && !processing) {
+        speakActual(msg, function () {
+          /* 提醒完唔影響主流程 */
+        });
+      }
+    }, 400);
+  }
+
+  /* =========================================================
+     17. ICS 生成
+     ========================================================= */
+  function formatUTCICS(dt) {
+    return dt.getUTCFullYear() +
+      String(dt.getUTCMonth() + 1).padStart(2, '0') +
+      String(dt.getUTCDate()).padStart(2, '0') + 'T' +
+      String(dt.getUTCHours()).padStart(2, '0') +
+      String(dt.getUTCMinutes()).padStart(2, '0') +
+      String(dt.getUTCSeconds()).padStart(2, '0') + 'Z';
+  }
+
+  function escapeICS(s) {
+    return String(s)
+      .replace(/\\/g, '\\\\')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;')
+      .replace(/\n/g, '\\n');
+  }
+
+  function generateICS(ev) {
+    var dt = new Date(ev.datetime);
+    if (isNaN(dt.getTime())) return '';
+    var dtStr = formatUTCICS(dt);
+    var dtEnd = new Date(dt.getTime() + 3600000);
+    var dtEndStr = formatUTCICS(dtEnd);
+    var stamp = formatUTCICS(new Date());
+
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//JAKE AI//JAKE Cantonese Partner//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:' + ev.id + '@jake.ai',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + dtStr,
+      'DTEND:' + dtEndStr,
+      'SUMMARY:' + escapeICS(ev.title),
+      'DESCRIPTION:' + escapeICS(ev.title),
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:提醒',
+      'TRIGGER:-PT30M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    return lines.join('\r\n');
+  }
+
+  function downloadICS(ev) {
+    var ics = generateICS(ev);
+    if (!ics) {
+      addSysMsg('⚠️ 約會時間格式有問題，唔能夠生成日曆。');
+      return;
+    }
+    try {
+      var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = ev.title.replace(/[^\w\u4e00-\u9fff]/g, '_') + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      addSysMsg('✅ 已生成 .ics 日曆檔案，撳兩下開啟就可以加入 iPad 日曆。');
+    } catch (e) {
+      addSysMsg('⚠️ 下載日曆檔案失敗：' + e.message);
+    }
+  }
+
+  /* =========================================================
+     18. 對話處理
+     ========================================================= */
+  function handleQuestion(question) {
+    addUserMsg(question);
+    chatHistory.push({ role: 'user', content: question });
+    if (chatHistory.length > 30) chatHistory = chatHistory.slice(-30);
+
+    setStatus('🤔 Jake 諗緊…', 'thinking');
+
+    return gatherContext(question).then(function (ctx) {
+      return callAI(question, ctx);
+    }).then(function (reply) {
+      if (!reply) {
+        setStatus('🎙️ 聽緊你講嘢…', 'listening');
+        resumeListeningAfterTurn();
+        return;
+      }
+
+      var parsed = parseMarkers(reply);
+      var bubble = addAIMsg(parsed.cleanText);
+      chatHistory.push({ role: 'assistant', content: parsed.cleanText });
+      if (chatHistory.length > 30) chatHistory = chatHistory.slice(-30);
+
+      /* 儲存約會 + 生成按鈕 */
+      if (parsed.saveEvent) {
+        var ev = addEvent(parsed.saveEvent.title, parsed.saveEvent.datetime);
+        var btn = document.createElement('button');
+        btn.className = 'ics-btn';
+        btn.textContent = '📅 一撳加入 iPad 日曆（設 30 分鐘前提醒）';
+        (function (evRef) {
+          btn.addEventListener('click', function () {
+            downloadICS(evRef);
+          });
+        })(ev);
+        bubble.appendChild(btn);
+        addSysMsg('📅 已加入約會清單：' + ev.title);
+      }
+
+      /* 刪除約會 */
+      if (parsed.delEvent) {
+        deleteEventsByKeyword(parsed.delEvent);
+        addSysMsg('🗑️ 已刪除相關約會：' + parsed.delEvent);
+      }
+
+      /* 朗讀 */
+      startTTS(parsed.cleanText);
+    });
+  }
+
+  function resumeListeningAfterTurn() {
+    if (!voiceModeActive) return;
+    if (speaking || processing) return;
+    if (stt) return;
+    setTimeout(function () {
+      if (voiceModeActive && !speaking && !processing && !stt) {
+        startSTT();
+        resetIdleTimer();
+        setStatus('🎙️ 聽緊你講嘢…', 'listening');
+      }
+    }, 300);
+  }
+
+  /* =========================================================
+     19. 啟動 / 停止免動手模式
+     ========================================================= */
+  function startVoiceMode() {
+    if (voiceModeActive) return;
+
+    /* 檢查 API Key */
+    if (!openrouterKeyInput.value.trim()) {
+      addSysMsg('⚠️ 請先打開設定填 OpenRouter API Key。');
+      return;
+    }
+
+    /* 用戶手勢解鎖 TTS */
+    unlockTTS();
+    populateVoices();
+
+    /* AudioContext 預熱 */
+    getAudioCtx();
+
+    /* Wake Lock */
+    requestWakeLock();
+
+    voiceModeActive = true;
+    speaking = false;
+    ignoreSTT = false;
+    processing = false;
+
+    startBtn.textContent = '⏹ 停止免動手模式（立即關 Mic）';
+    startBtn.className = 'active';
+    setStatus('🎙️ 聽緊你講嘢…', 'listening');
+
+    /* 音量監控 */
+    startVolumeMonitor();
+
+    /* 啟動 STT */
+    startSTT();
+
+    /* 60 秒閒置計時 */
+    resetIdleTimer();
+
+    /* 提醒檢查 */
+    startReminderChecker();
+
+    addSysMsg('✅ 已啟動免動手模式，試下講「Jake，今日天氣點樣？」');
+  }
+
+  function stopVoiceMode(silent) {
+    voiceModeActive = false;
+    speaking = false;
+    ignoreSTT = false;
+    processing = false;
+
+    stopSTT();
+    stopIdleTimer();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    releaseWakeLock();
+    stopVolumeMonitor();
+    stopReminderChecker();
+
+    startBtn.textContent = '▶ 啟動 100% 免動手模式';
+    startBtn.className = '';
+    meterStatus.textContent = '待機';
+    setStatus('⏹ 已停止');
+    if (!silent) addSysMsg('⏹ 免動手模式已停止，咪高峰已關閉。');
+  }
+
+  /* =========================================================
+     20. 事件綁定
+     ========================================================= */
+  startBtn.addEventListener('click', function () {
+    if (voiceModeActive) {
+      stopVoiceMode(false);
+    } else {
+      startVoiceMode();
+    }
+  });
+
+  shutUpBtn.addEventListener('click', function () {
+    if (speaking) {
+      stopSpeaking();
+      addSysMsg('🤫 已收聲。');
+    } else {
+      addSysMsg('（Jake 而家冇講嘢）');
+    }
+  });
+
+  testVoiceBtn.addEventListener('click', function () {
+    unlockTTS();
+    populateVoices();
+    var msg = '你好，我係 Jake，你嘅廣東話 AI 拍檔，有咩想問隨時講。';
+    if (voiceModeActive) {
+      startTTS(msg);
+    } else {
+      speakActual(msg, function () {});
+    }
+    addSysMsg('🔊 試聽聲線：' + msg);
+  });
+
+  clearChatBtn.addEventListener('click', function () {
+    chatHistory = [];
+    chatEl.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'chat-empty';
+    d.id = 'chatEmpty';
+    d.innerHTML = '👋 你好，我係 Jake！<br />撳上面藍色大掣啟動，然後講「Jake，今日天氣點樣？」';
+    chatEl.appendChild(d);
+    chatEmpty = d;
+    addSysMsg('🗑️ 對話紀錄已清空。');
+  });
+
+  function sendTypedText() {
+    var t = textInput.value.trim();
+    if (!t) return;
+    textInput.value = '';
+
+    if (speaking) {
+      stopSpeaking();
+    }
+
+    processing = true;
+    if (voiceModeActive) {
+      setStatus('🤔 Jake 諗緊…', 'thinking');
+    }
+
+    handleQuestion(t).then(function () {
+      processing = false;
+      if (voiceModeActive && !stt && !speaking) {
+        resumeListeningAfterTurn();
+      }
+    });
+  }
+
+  sendBtn.addEventListener('click', sendTypedText);
+  textInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      sendTypedText();
+    }
+  });
+
+  openrouterKeyInput.addEventListener('input', saveSettings);
+  openrouterKeyInput.addEventListener('change', saveSettings);
+  tavilyKeyInput.addEventListener('input', saveSettings);
+  tavilyKeyInput.addEventListener('change', saveSettings);
+  memoryInput.addEventListener('input', saveSettings);
+  memoryInput.addEventListener('change', saveSettings);
+  rateInput.addEventListener('input', function () { refreshSliderLabels(); saveSettings(); });
+  pitchInput.addEventListener('input', function () { refreshSliderLabels(); saveSettings(); });
+  voiceSelect.addEventListener('change', function () {
+    try { localStorage.setItem(LS_VOICE, voiceSelect.value); } catch (e) {}
+  });
+
+  document.addEventListener('touchstart', function () {
+    getAudioCtx();
+  }, { passive: true });
+
+  window.addEventListener('pagehide', function () {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    stopSTT();
+    stopVolumeMonitor();
+    releaseWakeLock();
+    stopReminderChecker();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    stopSTT();
+    releaseWakeLock();
+  });
+
+  /* =========================================================
+     21. 初始化
+     ========================================================= */
+  loadSettings();
+  refreshSliderLabels();
+  loadEvents();
+  renderEvents();
+
+  if ('speechSynthesis' in window) {
+    populateVoices();
+    try {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    } catch (e) {}
+    setTimeout(populateVoices, 400);
+    setTimeout(populateVoices, 1200);
+    setTimeout(populateVoices, 2500);
+  }
+
+  setStatus('未啟動');
+  meterStatus.textContent = '待機';
+  progressFill.style.width = '0%';
+
+  if (!openrouterKeyInput.value.trim()) {
+    addSysMsg('💡 提示：請先打開「設定」填 OpenRouter API Key，之後撳藍色大掣啟動。');
+  }
+
+})();
 </script>
 </body>
 </html>
+```
