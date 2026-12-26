@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>廣東話拍手 AI 助手 (香港直連版)</title>
+    <title>廣東話拍手 AI 助手</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
         .container { max-width: 500px; width: 100%; background: #1e1e1e; padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
@@ -99,11 +99,16 @@
                 return;
             }
 
+            // 確保完整網址，避免被斷開
+            const apiUrl = "https://openrouter.ai" + "/api/v1/chat/completions";
+
             try {
-                const res = await fetch("https://openrouter.ai", {
+                const res = await fetch(apiUrl, {
                     method: "POST",
                     headers: {
                         "Authorization": `Bearer ${key}`,
+                        "HTTP-Referer": window.location.href,
+                        "X-Title": "Cantonese Clap AI",
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
