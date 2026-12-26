@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="format-detection" content="telephone=no" />
-<title>廣東話拍手喚醒 AI 助手</title>
+<title>廣東話拍手喚醒隨身 AI 助手（終極完全體）</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -387,16 +387,17 @@
 
       <label for="model">免費模型</label>
       <select id="model">
-        <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free（預設）</option>
-        <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
-        <option value="deepseek/deepseek-chat-v3-0324:free">deepseek/deepseek-chat-v3-0324:free</option>
+        <option value="google/gemma-4-31b-it:free">Google Gemma 4 31B 免費版 - 推薦</option>
+        <option value="nvidia/nemotron-3.5-lightning:free">NVIDIA Nemotron 3.5 極速免費版</option>
+        <option value="z-ai/glm-5.3:free">GLM 5.3 免費版</option>
+        <option value="openrouter/free">自動分配免費模型</option>
       </select>
 
-      <label for="memory">個人記憶庫（寫低你嘅喜好同背景，AI 會記住）</label>
+      <label for="memory">🧠 個人記憶庫（寫低你嘅喜好同背景，AI 會記住）</label>
       <textarea id="memory" rows="4" placeholder="例如：我叫阿明，住喺旺角，做設計，鍾意飲凍檸茶少甜，屋企有隻貓叫豆豆，講嘢直接啲就得。"></textarea>
 
-      <label for="sens">拍手靈敏度：<span class="val" id="sensVal">30</span>（數值越細越易觸發）</label>
-      <input type="range" id="sens" min="10" max="90" step="1" value="30" />
+      <label for="sens">拍手靈敏度：<span class="val" id="sensVal">25</span>（數值越細越易觸發）</label>
+      <input type="range" id="sens" min="10" max="90" step="1" value="25" />
 
       <label for="rate">廣東話語速：<span class="val" id="rateVal">1.05</span></label>
       <input type="range" id="rate" min="0.8" max="1.4" step="0.05" value="1.05" />
@@ -415,8 +416,8 @@
   <!-- ===== 按鈕 ===== -->
   <div class="buttons">
     <button id="toggleBtn" class="btn green">啟動拍手監聽</button>
-    <button id="testTts" class="btn blue">測試廣東話發聲</button>
-    <button id="clearChat" class="btn gray">清除對話記憶</button>
+    <button id="testTts" class="btn blue">🔊 測試廣東話發聲</button>
+    <button id="clearChat" class="btn gray">🗑️ 清除對話記憶</button>
   </div>
 
   <!-- ===== 對話紀錄 ===== -->
@@ -461,13 +462,26 @@
   var sendBtn     = document.getElementById('sendBtn');
 
   /* =========================================================
-     2. 全域狀態
+     2. 常數與全域狀態
      ========================================================= */
-  var LS_KEY = 'cantonese_clap_ai_v1';
-  var DEFAULT_MODEL = 'google/gemma-3-27b-it:free';
+  var LS_KEY = 'cantonese_clap_ai_v2';
+  var DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
 
-  var running       = false;   // 整個會話是否開啟
-  var detecting     = false;   // 音量偵測迴圈是否運行中
+  var FREE_MODELS = [
+    'google/gemma-4-31b-it:free',
+    'nvidia/nemotron-3.5-lightning:free',
+    'z-ai/glm-5.3:free',
+    'openrouter/free'
+  ];
+
+  var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+  var AI_TIMEOUT_MS  = 15000;
+
+  var CLAP_MIN_GAP   = 150;     // 兩下拍手最短間隔 (ms)
+  var CLAP_MAX_GAP   = 900;     // 兩下拍手最長間隔 (ms)
+
+  var running       = false;    // 整個會話是否開啟
+  var detecting     = false;    // 音量偵測迴圈是否運行中
   var audioCtx      = null;
   var micStream     = null;
   var sourceNode    = null;
@@ -482,22 +496,14 @@
   var pendingResume = false;
 
   var wakeLock      = null;
-  var chatHistory   = [];      // [{role:'user'|'assistant', content:'...'}]
+  var chatHistory   = [];       // [{role:'user'|'assistant', content:'...'}]
   var voices        = [];
 
-  var CLAP_MIN_GAP  = 150;     // 兩下拍手最短間隔 (ms)
-  var CLAP_MAX_GAP  = 900;     // 兩下拍手最長間隔 (ms)
-  var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-
-  var speakSeq = 0;            // 防止舊朗讀回調干擾新朗讀
+  var speakSeq      = 0;        // 防止舊朗讀回調干擾新朗讀
 
   /* =========================================================
      3. 小工具
      ========================================================= */
-  function sleep(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
   function setStatus(text, cls) {
     statusEl.textContent = text;
     statusEl.className = 'status' + (cls ? ' ' + cls : '');
@@ -556,6 +562,7 @@
       var raw = localStorage.getItem(LS_KEY);
       if (!raw) return;
       var obj = JSON.parse(raw);
+
       if (typeof obj.apiKey === 'string') apiKeyInput.value = obj.apiKey;
 
       if (typeof obj.model === 'string') {
@@ -570,10 +577,12 @@
       }
 
       if (typeof obj.memory === 'string') memoryInput.value = obj.memory;
+
       if (obj.sens !== undefined && obj.sens !== null) {
         var s = parseInt(obj.sens, 10);
         if (!isNaN(s) && s >= 10 && s <= 90) sensInput.value = String(s);
       }
+
       if (obj.rate !== undefined && obj.rate !== null) {
         var r = parseFloat(obj.rate);
         if (!isNaN(r) && r >= 0.8 && r <= 1.4) rateInput.value = String(r);
@@ -643,10 +652,10 @@
   function cleanForSpeech(text) {
     if (!text) return '';
     var t = String(text);
-    t = t.replace(/[*#`_~>|]/g, '');                    // Markdown 符號
-    t = t.replace(/\[[^\]]*\]/g, '');                   // [xxx]
-    t = t.replace(/[（）()【】\[\]{}「」『』<>《》〈〉]/g, ''); // 括號類
-    t = t.replace(/^\s*[-•·]\s*/gm, '');                // 項目符號
+    t = t.replace(/[*#`_~>|]/g, '');                              // Markdown 符號
+    t = t.replace(/\[[^\]]*\]/g, '');                             // [xxx]
+    t = t.replace(/[（）()【】\[\]{}「」『』<>《》〈〉]/g, '');      // 括號類
+    t = t.replace(/^\s*[-•·]\s*/gm, '');                          // 項目符號
     t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''); // emoji
     t = t.replace(/\s+/g, ' ');
     t = t.trim();
@@ -668,7 +677,7 @@
   /**
    * 朗讀文字
    * @param {string} text
-   * @param {boolean} isTest  - true 時為測試朗讀
+   * @param {boolean} isTest - true 為測試朗讀
    */
   function speak(text, isTest) {
     if (!('speechSynthesis' in window)) {
@@ -707,14 +716,8 @@
     var guardTimer = null;
 
     function cleanupTimers() {
-      if (resumeTimer) {
-        clearInterval(resumeTimer);
-        resumeTimer = null;
-      }
-      if (guardTimer) {
-        clearTimeout(guardTimer);
-        guardTimer = null;
-      }
+      if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      if (guardTimer)  { clearTimeout(guardTimer);  guardTimer = null; }
     }
 
     function finish() {
@@ -722,18 +725,8 @@
       done = true;
       cleanupTimers();
 
-      // 如果已經有新朗讀接手，舊朗讀唔好亂恢復監聽
-      if (mySeq !== speakSeq) {
-        return;
-      }
-
-      if (isTest) {
-        if (running) {
-          setStatus('監聽中', 'listening');
-          resumeAfterTurn();
-        }
-        return;
-      }
+      // 已經有新朗讀接手，舊朗讀唔好亂恢復監聽
+      if (mySeq !== speakSeq) return;
 
       if (running) {
         setStatus('監聽中', 'listening');
@@ -753,24 +746,22 @@
       return;
     }
 
-    if (!isTest) {
-      // 防暫停機制：每 5 秒檢查一次，如果被 iOS 暫停就自動 resume
-      resumeTimer = setInterval(function () {
-        try {
-          if (window.speechSynthesis && window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-        } catch (e) {}
-      }, 5000);
+    // 防暫停定時器：每 5 秒檢查 speechSynthesis 若被暫停就自動 resume
+    resumeTimer = setInterval(function () {
+      try {
+        if (window.speechSynthesis && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }, 5000);
 
-      // 15 秒強制恢復監聽保底計時器，防止卡死在「講緊嘢」
-      guardTimer = setTimeout(function () {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        finish();
-      }, 15000);
-    }
+    // 18 秒強制恢復監聽的保底計時器，確保唔會卡死在「講緊嘢」
+    guardTimer = setTimeout(function () {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      finish();
+    }, 18000);
 
-    // 保險計時器：iOS 有時唔會觸發 onend
+    // 額外保險計時器：iOS 有時唔會觸發 onend
     var est = 3000 + clean.length * 550;
     setTimeout(function () {
       if (!done) {
@@ -811,7 +802,7 @@
     updateMeter(vol);
 
     var threshold = parseInt(sensInput.value, 10);
-    if (isNaN(threshold)) threshold = 30;
+    if (isNaN(threshold)) threshold = 25;
 
     var now = performance.now();
 
@@ -826,7 +817,7 @@
           firstClapTime = 0;
           loudState = false;
           onClapDetected();
-          return; // 唔再排下一幀
+          return;
         } else {
           // 當作第一下拍手
           firstClapTime = now;
@@ -1066,7 +1057,7 @@
   }
 
   /* =========================================================
-     10. AI 請求（OpenRouter）
+     10. AI 請求（OpenRouter + 超時 + 自動 Fallback）
      ========================================================= */
   function buildSystemPrompt(memory) {
     var mem = (memory && memory.trim()) ? memory.trim() : '（暫時無特別記憶）';
@@ -1096,29 +1087,45 @@
     return 'https://clap-assistant.local';
   }
 
+  /**
+   * 帶 AbortController 的 fetch 超時包裝
+   */
   function fetchWithTimeout(url, options, timeoutMs) {
     return new Promise(function (resolve, reject) {
-      var settled = false;
+      var controller = new AbortController();
+      var timedOut = false;
+
       var timer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
+        timedOut = true;
+        try { controller.abort(); } catch (e) {}
         reject(new Error('TIMEOUT'));
       }, timeoutMs);
 
-      fetch(url, options).then(function (res) {
-        if (settled) return;
-        settled = true;
+      var opts = {};
+      for (var k in options) {
+        if (Object.prototype.hasOwnProperty.call(options, k)) {
+          opts[k] = options[k];
+        }
+      }
+      opts.signal = controller.signal;
+
+      fetch(url, opts).then(function (res) {
         clearTimeout(timer);
         resolve(res);
       }).catch(function (err) {
-        if (settled) return;
-        settled = true;
         clearTimeout(timer);
-        reject(err);
+        if (timedOut || (err && err.name === 'AbortError')) {
+          reject(new Error('TIMEOUT'));
+        } else {
+          reject(err);
+        }
       });
     });
   }
 
+  /**
+   * 向 OpenRouter 提問，支援自動故障轉移（Auto-Fallback）
+   */
   function askAI() {
     var apiKey = apiKeyInput.value.trim();
     if (!apiKey) {
@@ -1126,54 +1133,85 @@
       return Promise.resolve(null);
     }
 
-    var modelName = modelSelect.value || DEFAULT_MODEL;
+    var selectedModel = modelSelect.value || DEFAULT_MODEL;
+
+    // 建立嘗試順序：先試所選模型，再試其他免費模型
+    var modelsToTry = [selectedModel];
+    for (var i = 0; i < FREE_MODELS.length; i++) {
+      if (FREE_MODELS[i] !== selectedModel) {
+        modelsToTry.push(FREE_MODELS[i]);
+      }
+    }
+
     var systemPrompt = buildSystemPrompt(memoryInput.value);
     var recent = chatHistory.slice(-6); // 保留最近 6 句對話紀錄
-
     var messages = [{ role: 'system', content: systemPrompt }].concat(recent);
 
-    var payload = {
-      model: modelName,
-      messages: messages
-    };
+    var attemptIndex = 0;
+    var lastError = null;
 
-    return fetchWithTimeout(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + apiKey,
-        'HTTP-Referer': getReferer(),
-        'X-Title': 'Cantonese Clap AI Assistant',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    }, 12000)
-    .then(function (res) {
-      if (!res.ok) {
-        return res.text().then(function (t) {
-          appendSystem('API 出錯（' + res.status + '）：' + String(t).slice(0, 220));
-          return null;
-        });
+    function tryNext() {
+      if (attemptIndex >= modelsToTry.length) {
+        return Promise.resolve(null);
       }
-      return res.json().then(function (data) {
-        var content = '';
-        try {
-          content = data.choices[0].message.content;
-        } catch (e) {
-          content = '';
+
+      var modelName = modelsToTry[attemptIndex];
+      attemptIndex++;
+
+      var payload = {
+        model: modelName,
+        messages: messages,
+        reasoning: { effort: 'low' }
+      };
+
+      return fetchWithTimeout(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + apiKey,
+          'HTTP-Referer': getReferer(),
+          'X-Title': 'Cantonese Clap AI Assistant',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }, AI_TIMEOUT_MS)
+      .then(function (res) {
+        if (!res.ok) {
+          lastError = { status: res.status };
+          // 自動嘗試下一個模型
+          return tryNext();
         }
-        content = (content || '').trim();
-        if (!content) {
-          appendSystem('AI 冇回應內容，再試一次啦。');
-          return null;
-        }
-        return content;
+        return res.json().then(function (data) {
+          var content = '';
+          try {
+            content = data.choices[0].message.content;
+          } catch (e) {
+            content = '';
+          }
+          content = (content || '').trim();
+          if (!content) {
+            lastError = { status: res.status, empty: true };
+            return tryNext();
+          }
+          return content;
+        });
+      })
+      .catch(function (err) {
+        lastError = { message: (err && err.message) ? err.message : String(err) };
+        // 超時或網絡錯誤，自動試下一個
+        return tryNext();
       });
-    })
-    .catch(function (err) {
-      if (err && err.message === 'TIMEOUT') {
-        appendSystem('AI 回應超過 12 秒，可能網絡慢，請再試一次啦。');
+    }
+
+    return tryNext().then(function (result) {
+      if (result) return result;
+
+      // 全部模型都失敗，顯示合適錯誤訊息
+      if (lastError && (lastError.status === 401 || lastError.status === 403)) {
+        appendSystem('API Key 無效或權限不足，請打開設定檢查。');
+      } else if (lastError && lastError.message === 'TIMEOUT') {
+        appendSystem('全部免費模型都超時（15 秒），可能網絡好慢，請再試一次。');
       } else {
-        appendSystem('連線失敗：' + (err && err.message ? err.message : err));
+        appendSystem('全部免費模型都試過，暫時連唔到，請檢查網絡或 API Key。');
       }
       return null;
     });
@@ -1358,8 +1396,17 @@
   });
 
   testBtn.addEventListener('click', function () {
+    // 若正在偵測，先停咪，避免與 TTS 衝突
+    if (detecting) {
+      stopMic();
+      updateMeter(0);
+    }
+
     unlockTTS();
     loadVoices();
+
+    if (running) setStatus('講緊嘢', 'speaking');
+
     speak('你好呀，我係你嘅廣東話 AI 助手，我識聽識講，有咩想問就隨便講啦。', true);
   });
 
@@ -1465,7 +1512,7 @@
     appendSystem('提示：請先打開上面「設定與個人記憶庫」填入 OpenRouter API Key。');
   }
 
-  // 觸控時嘗試喚醒 AudioContext
+  // 觸控時嘗試喚醒 AudioContext（iOS Safari 需要用戶手勢）
   document.addEventListener('touchstart', function () {
     try {
       if (!audioCtx) {
