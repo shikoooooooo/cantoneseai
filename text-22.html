@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>廣東話拍手 AI 助手 (香港直連版)</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
+        .container { max-width: 500px; width: 100%; background: #1e1e1e; padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        h2 { text-align: center; margin-top: 0; color: #4ade80; }
+        input[type="password"], input[type="range"] { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 8px; border: 1px solid #333; background: #2c2c2c; color: #fff; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; background: #4ade80; color: #000; transition: 0.2s; }
+        button.active { background: #ef4444; color: #fff; }
+        .status { text-align: center; margin: 20px 0; font-size: 18px; font-weight: bold; padding: 15px; border-radius: 10px; background: #262626; color: #fbbf24; }
+        .chat-box { max-height: 300px; overflow-y: auto; background: #141414; padding: 15px; border-radius: 10px; font-size: 15px; line-height: 1.5; }
+        .msg-user { color: #60a5fa; margin-bottom: 8px; }
+        .msg-ai { color: #e5e7eb; margin-bottom: 16px; border-bottom: 1px solid #262626; padding-bottom: 10px; }
+        label { font-size: 14px; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>👏 廣東話隨身 AI 助手</h2>
+        
+        <label>1. 貼上 OpenRouter API Key（香港直連免 VPN）：</label>
+        <input type="password" id="apiKey" placeholder="sk-or-v1-...">
+
+        <label>2. 拍手靈敏度調整（數值越細越易觸發）：<span id="threshVal">45</span></label>
+        <input type="range" id="threshold" min="15" max="90" value="45">
+
+        <button id="toggleBtn">啟動拍手監聽</button>
+
+        <div class="status" id="statusText">狀態：未啟動（請先貼上 Key 再按啟動）</div>
+
+        <div class="chat-box" id="chatBox"></div>
+    </div>
+
+    <script>
+        const apiKeyInput = document.getElementById('apiKey');
+        const thresholdInput = document.getElementById('threshold');
+        const threshVal = document.getElementById('threshVal');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const statusText = document.getElementById('statusText');
+        const chatBox = document.getElementById('chatBox');
+
+        apiKeyInput.value = localStorage.getItem('openrouter_api_key') || '';
+        apiKeyInput.addEventListener('change', () => {
+            localStorage.setItem('openrouter_api_key', apiKeyInput.value.trim());
+        });
+
+        thresholdInput.addEventListener('input', () => {
+            threshVal.textContent = thresholdInput.value;
+        });
+
+        let isListening = false;
+        let isProcessing = false;
+        let audioCtx, analyser, microphone, dataArray;
+        let lastClapTime = 0;
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'zh-HK';
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+            statusText.textContent = '🎤 醒咗啦！請講你嘅問題...';
+            statusText.style.color = '#4ade80';
+        };
+
+        recognition.onresult = async (event) => {
+            const userText = event.results[0][0].transcript;
+            appendMsg('你', userText, 'msg-user');
+            statusText.textContent = '🔍 諗緊點答你...';
+            statusText.style.color = '#60a5fa';
+            await askAI(userText);
+        };
+
+        recognition.onerror = (e) => {
+            statusText.textContent = '⚠️ 聽唔清楚，請再拍兩下手試過';
+            statusText.style.color = '#fbbf24';
+            isProcessing = false;
+        };
+
+        recognition.onend = () => {
+            if (!statusText.textContent.includes('諗緊') && !statusText.textContent.includes('講緊嘢')) {
+                isProcessing = false;
+                if (isListening) {
+                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
+                    statusText.style.color = '#fbbf24';
+                }
+            }
+        };
+
+        async function askAI(promptText) {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                alert('請先輸入 OpenRouter API Key！');
+                isProcessing = false;
+                return;
+            }
+
+            try {
+                const res = await fetch("https://openrouter.ai", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${key}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "openrouter/free",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "你係一個隨身廣東話 AI 助手。請務必用最地道、自然嘅香港口語廣東話回答（多用啦、喎、嘛、嘢，絕對唔好用書面語）。因為你會用語音讀出嚟，請將回答濃縮喺 3 句以內，直接講重點，唔好長篇大論，亦唔好用 Markdown 符號（例如星號或井號）。"
+                            },
+                            {
+                                role: "user",
+                                content: promptText
+                            }
+                        ]
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error?.message || 'API 請求失敗');
+                }
+
+                const reply = data.choices?.[0]?.message?.content || '唔好意思，頭先斷咗線，你再問過？';
+                appendMsg('AI 助手', reply, 'msg-ai');
+                speakCantonese(reply);
+            } catch (err) {
+                statusText.textContent = '❌ 錯誤：' + err.message;
+                statusText.style.color = '#ef4444';
+                isProcessing = false;
+            }
+        }
+
+        function speakCantonese(text) {
+            statusText.textContent = '🗣️ 講緊嘢...';
+            statusText.style.color = '#c084fc';
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-HK';
+            utterance.rate = 1.05;
+
+            utterance.onend = () => {
+                isProcessing = false;
+                if (isListening) {
+                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
+                    statusText.style.color = '#fbbf24';
+                }
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function appendMsg(sender, text, className) {
+            const div = document.createElement('div');
+            div.className = className;
+            div.innerHTML = `<strong>${sender}：</strong>${text}`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        toggleBtn.addEventListener('click', async () => {
+            if (!apiKeyInput.value.trim()) {
+                alert('請先喺上面貼上你嘅 OpenRouter API Key！');
+                return;
+            }
+
+            if (!isListening) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioCtx.createAnalyser();
+                    microphone = audioCtx.createMediaStreamSource(stream);
+                    analyser.fftSize = 256;
+                    microphone.connect(analyser);
+                    dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                    isListening = true;
+                    toggleBtn.textContent = '停止監聽';
+                    toggleBtn.classList.add('active');
+                    statusText.textContent = '👂 監聽中... 拍兩下手掌叫醒我';
+                    detectClap();
+                } catch (err) {
+                    alert('無法開啟麥克風，請確認瀏覽器已允許使用麥克風權限！');
+                }
+            } else {
+                isListening = false;
+                if (audioCtx) audioCtx.close();
+                window.speechSynthesis.cancel();
+                toggleBtn.textContent = '啟動拍手監聽';
+                toggleBtn.classList.remove('active');
+                statusText.textContent = '狀態：已停止';
+                statusText.style.color = '#fbbf24';
+            }
+        });
+
+        function detectClap() {
+            if (!isListening) return;
+            requestAnimationFrame(detectClap);
+
+            if (isProcessing) return;
+
+            analyser.getByteFrequencyData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                sum += dataArray[i];
+            }
+            let average = sum / dataArray.length;
+            let threshold = parseInt(thresholdInput.value);
+
+            if (average > threshold) {
+                const now = Date.now();
+                const diff = now - lastClapTime;
+                if (diff > 180 && diff < 800) {
+                    isProcessing = true;
+                    lastClapTime = 0;
+                    recognition.start();
+                } else if (diff >= 800) {
+                    lastClapTime = now;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
