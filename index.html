@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="format-detection" content="telephone=no" />
-<title>🕶️ JAKE - 香港年輕人 100% 免動手全能廣東話 AI 拍檔</title>
+<title>🕶️ JAKE - 點一下即講 廣東話 AI 拍檔</title>
 <style>
   :root {
     --bg: #0a0e17;
@@ -194,15 +194,15 @@
     width: 100%;
     border: none;
     border-radius: 14px;
-    padding: 16px;
-    font-size: 17px;
+    padding: 18px;
+    font-size: 18px;
     font-weight: 800;
     color: #fff;
     background: linear-gradient(135deg, #2a7fff, #1a5fd0);
     letter-spacing: 0.6px;
     cursor: pointer;
     font-family: inherit;
-    transition: transform 0.08s ease, filter 0.15s ease;
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.2s ease;
     outline: none;
     box-shadow: 0 4px 18px rgba(42, 127, 255, 0.28);
   }
@@ -212,9 +212,9 @@
     filter: brightness(1.1);
   }
 
-  #startBtn.active {
+  #startBtn.listening {
     background: linear-gradient(135deg, #ef4444, #b91c1c);
-    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.32);
+    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.42);
   }
 
   .small-buttons {
@@ -246,7 +246,7 @@
 
   .status-bar {
     flex: 0 0 auto;
-    padding: 9px 12px;
+    padding: 10px 12px;
     border-radius: 10px;
     background: var(--panel);
     border: 1px solid var(--border);
@@ -256,6 +256,7 @@
     letter-spacing: 0.4px;
     color: var(--muted);
     transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    cursor: pointer;
   }
 
   .status-bar.listening {
@@ -282,26 +283,9 @@
     background: rgba(239, 68, 68, 0.1);
   }
 
-  .progress-bar {
-    flex: 0 0 auto;
-    height: 6px;
-    background: var(--panel2);
-    border-radius: 4px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #2a7fff, #5aa0ff, #a855f7);
-    border-radius: 4px;
-    transition: width 180ms linear;
-    box-shadow: 0 0 8px rgba(42, 127, 255, 0.7);
-  }
-
   .meter-section {
     flex: 0 0 auto;
+    cursor: pointer;
   }
 
   .meter-label-row {
@@ -335,7 +319,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px;
-    max-height: 180px;
+    max-height: 160px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -457,6 +441,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    cursor: pointer;
   }
 
   .chat::-webkit-scrollbar {
@@ -576,7 +561,7 @@
 
   <header>
     <h1>🕶️ JAKE</h1>
-    <div class="sub">100% 免動手廣東話 AI 拍檔</div>
+    <div class="sub">點一下即講 · 廣東話 AI 拍檔</div>
   </header>
 
   <details class="settings">
@@ -602,7 +587,7 @@
     </div>
   </details>
 
-  <button id="startBtn">▶ 啟動 100% 免動手模式</button>
+  <button id="startBtn">🎤 點一下講嘢</button>
 
   <div class="small-buttons">
     <button id="shutUpBtn">🤫 叫 Jake 收聲</button>
@@ -610,13 +595,9 @@
     <button id="clearChatBtn">🗑️ 清空對話</button>
   </div>
 
-  <div class="status-bar" id="statusBar">未啟動</div>
+  <div class="status-bar" id="statusBar">🎤 撳一下畫面任位置講嘢</div>
 
-  <div class="progress-bar">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
-
-  <div class="meter-section">
+  <div class="meter-section" id="meterSection">
     <div class="meter-label-row">
       <span>🎙️ 即時收音</span>
       <span id="meterStatus">待機</span>
@@ -632,14 +613,14 @@
       <span class="count-badge" id="eventsCount">0</span>
     </div>
     <div class="events-list" id="eventsList">
-      <div class="events-empty">暫時冇約會，試下講「Jake 記低 聽日下晝三點見客」</div>
+      <div class="events-empty">暫時冇約會，試下講「記低聽日下晝三點見客」</div>
     </div>
   </div>
 
   <div class="chat" id="chat">
     <div class="chat-empty" id="chatEmpty">
       👋 你好，我係 Jake！<br />
-      撳上面藍色大掣啟動，然後講「Jake，今日天氣點樣？」
+      撳下面藍色掣、或者對話框、或者狀態欄，然後講你嘅問題
     </div>
   </div>
 
@@ -670,7 +651,7 @@
   var testVoiceBtn       = document.getElementById('testVoiceBtn');
   var clearChatBtn       = document.getElementById('clearChatBtn');
   var statusBar          = document.getElementById('statusBar');
-  var progressFill       = document.getElementById('progressFill');
+  var meterSection       = document.getElementById('meterSection');
   var meterFill          = document.getElementById('meterFill');
   var meterStatus        = document.getElementById('meterStatus');
   var eventsCount        = document.getElementById('eventsCount');
@@ -694,38 +675,22 @@
   ];
 
   var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-
   var AI_TIMEOUT_MS  = 4500;
-  var SILENCE_MS     = 1200;
-  var IDLE_MS        = 60000;
-  var ECHO_DELAY_MS  = 800;    /* 800ms 回音防護，TTS 後才解除 isBusy */
-  var STT_START_DELAY = 150;
 
-  var voiceModeActive = false;
-  var isBusy          = false; /* true = Jake 思考中或講緊嘢，忽略收音 */
-  var speaking        = false;
-  var processing      = false;
-  var userStopped     = false; /* 用戶手動停止，唔好自動重啟 STT */
+  /* 收音狀態 */
+  var isListening     = false;  /* 麥克風打開中 */
+  var processing      = false;  /* API 處理中 */
+  var speaking        = false;  /* TTS 講緊嘢 */
   var stt             = null;
-  var recActive       = false;
-  var startingSTT     = false;
   var fullBuffer      = '';
-  var silenceTimer    = null;
-  var idleTimer       = null;
-  var idleInterval    = null;
-  var idleStart       = 0;
+  var interimBubble   = null;
   var wakeLock        = null;
   var speakSeq        = 0;
   var reminderInterval = null;
+  var volCtx          = null;
 
   var events          = [];
   var chatHistory     = [];
-
-  /* 音量預覽 */
-  var volCtx          = null;
-  var volStream       = null;
-  var volAnalyser     = null;
-  var volRaf          = null;
 
   /* =========================================================
      3. 工具
@@ -735,11 +700,31 @@
     statusBar.className = 'status-bar' + (cls ? ' ' + cls : '');
   }
 
-  function addUserMsg(text) {
+  function setStartBtnState(state) {
+    if (state === 'listening') {
+      startBtn.textContent = '🎙️ 聽緊你講嘢…';
+      startBtn.className = 'listening';
+    } else if (state === 'thinking') {
+      startBtn.textContent = '🤔 Jake 諗緊…';
+      startBtn.className = '';
+    } else if (state === 'speaking') {
+      startBtn.textContent = '🗣️ Jake 講緊嘢…';
+      startBtn.className = '';
+    } else {
+      startBtn.textContent = '🎤 點一下講嘢';
+      startBtn.className = '';
+    }
+  }
+
+  function removeChatEmpty() {
     if (chatEmpty && chatEmpty.parentNode) {
       chatEmpty.parentNode.removeChild(chatEmpty);
-      chatEmpty = null;
     }
+    chatEmpty = null;
+  }
+
+  function addUserMsg(text) {
+    removeChatEmpty();
     var d = document.createElement('div');
     d.className = 'msg user';
     d.textContent = text;
@@ -749,10 +734,7 @@
   }
 
   function addAIMsg(text) {
-    if (chatEmpty && chatEmpty.parentNode) {
-      chatEmpty.parentNode.removeChild(chatEmpty);
-      chatEmpty = null;
-    }
+    removeChatEmpty();
     var d = document.createElement('div');
     d.className = 'msg ai';
     d.textContent = text;
@@ -762,15 +744,21 @@
   }
 
   function addSysMsg(text) {
-    if (chatEmpty && chatEmpty.parentNode) {
-      chatEmpty.parentNode.removeChild(chatEmpty);
-      chatEmpty = null;
-    }
+    removeChatEmpty();
     var d = document.createElement('div');
     d.className = 'msg sys';
     d.textContent = text;
     chatEl.appendChild(d);
     chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function updateMeterFromText(text) {
+    if (!text) {
+      meterFill.style.width = '0%';
+      return;
+    }
+    var pct = Math.min(100, text.length * 4);
+    meterFill.style.width = pct + '%';
   }
 
   /* =========================================================
@@ -1038,179 +1026,37 @@
   }
 
   /* =========================================================
-     8. 音量預覽
-     ========================================================= */
-  function startVolumeMonitor() {
-    if (volAnalyser) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-
-    navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    }).then(function (stream) {
-      volStream = stream;
-      var ctx = getAudioCtx();
-      if (!ctx) return;
-      var src = ctx.createMediaStreamSource(stream);
-      volAnalyser = ctx.createAnalyser();
-      volAnalyser.fftSize = 512;
-      volAnalyser.smoothingTimeConstant = 0.3;
-      src.connect(volAnalyser);
-      monitorVolumeLoop();
-    }).catch(function () {});
-  }
-
-  function monitorVolumeLoop() {
-    if (!volAnalyser) return;
-    var data = new Uint8Array(volAnalyser.fftSize);
-    try {
-      volAnalyser.getByteTimeDomainData(data);
-    } catch (e) { return; }
-    var maxDev = 0;
-    for (var i = 0; i < data.length; i++) {
-      var dev = Math.abs(data[i] - 128);
-      if (dev > maxDev) maxDev = dev;
-    }
-    var pct = Math.round((maxDev / 128) * 100);
-    meterFill.style.width = pct + '%';
-    volRaf = requestAnimationFrame(monitorVolumeLoop);
-  }
-
-  function stopVolumeMonitor() {
-    if (volRaf) {
-      cancelAnimationFrame(volRaf);
-      volRaf = null;
-    }
-    volAnalyser = null;
-    if (volStream) {
-      try { volStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      volStream = null;
-    }
-    meterFill.style.width = '0%';
-  }
-
-  /* =========================================================
-     9. 60 秒閒置計時
-     ========================================================= */
-  function resetIdleTimer() {
-    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-    if (idleInterval) { clearInterval(idleInterval); idleInterval = null; }
-
-    /* 忙碌期間（思考／講嘢）暫停閒置偵測，進度條顯示滿格 */
-    if (isBusy) {
-      progressFill.style.width = '100%';
-      return;
-    }
-
-    idleStart = Date.now();
-    updateIdleProgress();
-
-    idleInterval = setInterval(updateIdleProgress, 200);
-    idleTimer = setTimeout(function () {
-      idleSleep();
-    }, IDLE_MS);
-  }
-
-  function updateIdleProgress() {
-    var elapsed = Date.now() - idleStart;
-    var remaining = Math.max(0, IDLE_MS - elapsed);
-    var pct = (remaining / IDLE_MS) * 100;
-    progressFill.style.width = pct + '%';
-  }
-
-  function stopIdleTimer() {
-    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-    if (idleInterval) { clearInterval(idleInterval); idleInterval = null; }
-    progressFill.style.width = '0%';
-  }
-
-  function idleSleep() {
-    if (isBusy) return; /* 安全檢查：忙碌中唔休眠 */
-    stopIdleTimer();
-    userStopped = true;
-    voiceModeActive = false;
-    destroySTT();
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    releaseWakeLock();
-    isBusy = false;
-    speaking = false;
-    processing = false;
-    stopVolumeMonitor();
-    meterStatus.textContent = '待機';
-    startBtn.textContent = '▶ 啟動 100% 免動手模式';
-    startBtn.className = '';
-    setStatus('⏸️ 60 秒冇人講嘢，已自動休眠（撳掣再啟動）');
-    addSysMsg('💤 60 秒冇動靜，自動關咪休眠。');
-  }
-
-  /* =========================================================
-     10. Screen Wake Lock
-     ========================================================= */
-  function requestWakeLock() {
-    if (!('wakeLock' in navigator)) return;
-    try {
-      navigator.wakeLock.request('screen').then(function (lock) {
-        wakeLock = lock;
-        try {
-          lock.addEventListener('release', function () { wakeLock = null; });
-        } catch (e) {}
-      }).catch(function () {});
-    } catch (e) {}
-  }
-
-  function releaseWakeLock() {
-    if (wakeLock) {
-      try { wakeLock.release(); } catch (e) {}
-      wakeLock = null;
-    }
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && voiceModeActive && !wakeLock) {
-      requestWakeLock();
-    }
-  });
-
-  /* =========================================================
-     11. STT —— 全程不斷開麥克風
+     8. 單次收音（Tap Anywhere to Talk）
      ========================================================= */
   var WAKE_REGEX = /^(hey\s*|喂\s*|阿\s*)?(jake|jack|jakes|積|即|職|傑克|傑|j)[，,。！!\s]*/i;
-  var STOP_CMD_REGEX = /^(停|收聲|收声|stop|quiet|唔好講|別講|别讲)$/i;
 
-  /* 徹底銷毀 STT 實例：只用於手動停止 / 閒置休眠 / 頁面關閉 */
-  function destroySTT() {
-    recActive = false;
+  function cleanupSTT() {
+    if (interimBubble && interimBubble.parentNode) {
+      interimBubble.parentNode.removeChild(interimBubble);
+    }
+    interimBubble = null;
     if (stt) {
-      var oldStt = stt;
+      var old = stt;
       stt = null;
       try {
-        oldStt.onstart = null;
-        oldStt.onresult = null;
-        oldStt.onerror = null;
-        oldStt.onend = null;
-        oldStt.onabort = null;
+        old.onstart = null;
+        old.onresult = null;
+        old.onerror = null;
+        old.onend = null;
+        old.onabort = null;
       } catch (e) {}
-      try { oldStt.abort(); } catch (e) {}
-      try { oldStt.stop(); } catch (e) {}
+      try { old.abort(); } catch (e) {}
+      try { old.stop(); } catch (e) {}
     }
-    if (silenceTimer) {
-      clearTimeout(silenceTimer);
-      silenceTimer = null;
-    }
-  }
-
-  /* 只有用戶手動停止 / 閒置休眠 / 頁面關閉才會呼叫 */
-  function stopSTT() {
-    userStopped = true;
-    destroySTT();
+    fullBuffer = '';
+    meterFill.style.width = '0%';
     meterStatus.textContent = '待機';
+    isListening = false;
   }
 
-  /* 建立全新的 SpeechRecognition 實例（首次啟動或 iOS 自行超時結束後用） */
-  function startSTT() {
-    if (!voiceModeActive) return;
-    if (userStopped) return;
-    if (stt && recActive) return;
-    if (startingSTT) return;
+  function startOneShotListening() {
+    if (isListening) return;
+    if (processing) return;
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
@@ -1218,182 +1064,178 @@
       return;
     }
 
-    startingSTT = true;
-
-    /* 若有殘留舊實例（理論上唔會，onend 已設 stt=null），先清理 */
-    if (stt) {
-      var oldStt = stt;
-      stt = null;
-      try {
-        oldStt.onstart = null;
-        oldStt.onresult = null;
-        oldStt.onerror = null;
-        oldStt.onend = null;
-        oldStt.onabort = null;
-      } catch (e) {}
-      try { oldStt.abort(); } catch (e) {}
+    /* 若仍在講嘢，先打斷 */
+    if (speaking) {
+      speakSeq++;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      speaking = false;
     }
 
-    setTimeout(function () {
-      startingSTT = false;
-      if (!voiceModeActive) return;
-      if (userStopped) return;
-      if (stt) return;
+    /* 確保舊實例完全清理 */
+    cleanupSTT();
 
-      try {
-        stt = new SR();
-      } catch (e) {
-        addSysMsg('⚠️ 語音辨識建立失敗：' + e.message);
-        return;
-      }
-
-      stt.lang = 'zh-HK';
-      stt.continuous = true;
-      stt.interimResults = true;
-      stt.maxAlternatives = 1;
-
-      stt.onstart = function () {
-        recActive = true;
-        meterStatus.textContent = '收音中';
-      };
-
-      stt.onresult = function (event) {
-        var text = '';
-        for (var i = 0; i < event.results.length; i++) {
-          text += event.results[i][0].transcript;
-        }
-
-        /* 忙碌期間（思考／講嘢）→ 忽略收音，只檢查停止命令 */
-        if (isBusy) {
-          if (speaking && /(jake|jack|積|傑克)\s*[，,。！!]?\s*(停|收聲|收声|stop|quiet)/i.test(text)) {
-            stopSpeaking();
-            fullBuffer = '';
-          }
-          return;
-        }
-
-        /* 正常待機：記錄內容並重置靜音計時 */
-        fullBuffer = text;
-        if (silenceTimer) clearTimeout(silenceTimer);
-        silenceTimer = setTimeout(onSilenceEnd, SILENCE_MS);
-        resetIdleTimer();
-      };
-
-      stt.onerror = function (e) {
-        recActive = false;
-        var err = (e && e.error) ? e.error : 'unknown';
-        if (err === 'no-speech' || err === 'aborted') {
-          /* 正常，等 onend 處理即可 */
-        } else if (err === 'not-allowed' || err === 'service-not-allowed') {
-          addSysMsg('⚠️ 咪高峰權限被拒，請喺 Safari 設定入面開放。');
-          voiceModeActive = false;
-          userStopped = true;
-          stopIdleTimer();
-          startBtn.textContent = '▶ 啟動 100% 免動手模式';
-          startBtn.className = '';
-          setStatus('咪高峰權限被拒', 'error');
-        } else {
-          addSysMsg('⚠️ 語音辨識錯誤：' + err);
-        }
-      };
-
-      stt.onend = function () {
-        recActive = false;
-        stt = null;
-
-        /* 若非用戶主動停止，自動重啟麥克風（應對 iOS 超時結束） */
-        if (voiceModeActive && !userStopped) {
-          setTimeout(function () {
-            if (voiceModeActive && !userStopped && !stt) {
-              startSTT();
-            }
-          }, 300);
-        }
-      };
-
-      try {
-        stt.start();
-        meterStatus.textContent = '收音中';
-      } catch (e) {
-        addSysMsg('⚠️ 語音辨識啟動失敗：' + e.message);
-        stt = null;
-        recActive = false;
-      }
-    }, STT_START_DELAY);
-  }
-
-  function onSilenceEnd() {
-    silenceTimer = null;
-    var text = fullBuffer.trim();
-    fullBuffer = '';
-
-    if (!text) return;
-    if (isBusy || processing) return;
-
-    var m = text.match(WAKE_REGEX);
-    if (!m) return;
-
-    var question = text.substring(m[0].length).trim();
-    if (!question) return;
-
-    if (STOP_CMD_REGEX.test(question)) {
-      stopSpeaking();
-      addSysMsg('🤫 已收聲。');
+    try {
+      stt = new SR();
+    } catch (e) {
+      addSysMsg('⚠️ 語音辨識建立失敗：' + e.message);
       return;
     }
 
-    /* 開始處理：設 isBusy=true，但唔停止 STT！ */
-    processing = true;
-    isBusy = true;
-    resetIdleTimer(); /* isBusy=true 會清舊計時器並保持進度條滿格 */
+    stt.lang = 'zh-HK';
+    stt.continuous = false;      /* 單次收音，iOS 最穩定 */
+    stt.interimResults = true;
+    stt.maxAlternatives = 1;
 
-    playDing();
+    isListening = true;
+    fullBuffer = '';
+    meterStatus.textContent = '收音中';
+    setStatus('🎙️ 聽緊你講嘢…', 'listening');
+    setStartBtnState('listening');
 
-    handleQuestion(question).then(function () {
-      processing = false;
-      /* 若 AI 失敗（冇啟動 TTS），回復待機 */
-      if (voiceModeActive && !speaking) {
-        isBusy = false;
-        setStatus('👂 待機中，隨時叫 Jake...', 'listening');
-        resetIdleTimer();
-        if (!stt || !recActive) startSTT();
+    stt.onstart = function () {
+      /* 已確認開始 */
+    };
+
+    stt.onresult = function (event) {
+      var text = '';
+      for (var i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
       }
-    });
+      fullBuffer = text;
+
+      /* 即時氣泡 */
+      if (interimBubble) {
+        interimBubble.textContent = text || '（聽緊…）';
+      } else if (text) {
+        removeChatEmpty();
+        interimBubble = document.createElement('div');
+        interimBubble.className = 'msg user';
+        interimBubble.style.opacity = '0.6';
+        interimBubble.textContent = text;
+        chatEl.appendChild(interimBubble);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      setStatus('🎙️ 聽到：「' + (text || '…').slice(0, 30) + '」', 'listening');
+      updateMeterFromText(text);
+    };
+
+    stt.onerror = function (e) {
+      var err = (e && e.error) ? e.error : 'unknown';
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        addSysMsg('⚠️ 咪高峰權限被拒，請喺 Safari 設定入面開放咪高峰權限。');
+        setStatus('⚠️ 咪高峰權限被拒', 'error');
+      } else if (err !== 'no-speech' && err !== 'aborted') {
+        addSysMsg('⚠️ 語音辨識錯誤：' + err);
+      }
+    };
+
+    stt.onend = function () {
+      /* 清理 interim 氣泡 */
+      if (interimBubble && interimBubble.parentNode) {
+        interimBubble.parentNode.removeChild(interimBubble);
+      }
+      interimBubble = null;
+      isListening = false;
+      stt = null;
+      meterFill.style.width = '0%';
+      meterStatus.textContent = '待機';
+
+      var text = fullBuffer.trim();
+      fullBuffer = '';
+
+      if (!text) {
+        setStatus('👂 冇聽到嘢，再撳一下試下', 'listening');
+        setStartBtnState('idle');
+        return;
+      }
+
+      /* 可選去掉喚醒詞 */
+      var m = text.match(WAKE_REGEX);
+      var question = m ? text.substring(m[0].length).trim() : text;
+      if (!question) {
+        setStatus('👂 冇聽到問題，再撳一下試下', 'listening');
+        setStartBtnState('idle');
+        return;
+      }
+
+      /* 開始處理 */
+      processing = true;
+      setStatus('🤔 Jake 諗緊…', 'thinking');
+      setStartBtnState('thinking');
+
+      handleQuestion(question).then(function () {
+        processing = false;
+        if (!speaking) {
+          setStatus('🎤 撳一下畫面任位置講嘢');
+          setStartBtnState('idle');
+        }
+      });
+    };
+
+    try {
+      stt.start();
+    } catch (e) {
+      isListening = false;
+      stt = null;
+      meterStatus.textContent = '待機';
+      setStatus('⚠️ 啟動收音失敗', 'error');
+      setStartBtnState('idle');
+      addSysMsg('⚠️ 啟動收音失敗：' + e.message);
+    }
   }
 
   /* =========================================================
-     12. TTS 播放 —— 不解開麥克風，只用 isBusy 屏蔽
+     9. 點擊感應（Tap Anywhere to Talk）
+     ========================================================= */
+  function isIgnoredTarget(e) {
+    var t = e.target;
+    if (!t || !t.closest) return false;
+    if (t.closest('.ics-btn')) return true;
+    if (t.closest('.event-del')) return true;
+    if (t.closest('input')) return true;
+    if (t.closest('textarea')) return true;
+    if (t.closest('select')) return true;
+    if (t.closest('details')) return true;
+    if (t.closest('.small-buttons')) return true;
+    if (t.closest('.input-row')) return true;
+    return false;
+  }
+
+  function onTalkClick(e) {
+    if (isIgnoredTarget(e)) return;
+    if (isListening) return;
+
+    /* 講緊嘢 → 打斷後立即收音 */
+    if (speaking) {
+      speakSeq++;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      speaking = false;
+      setTimeout(function () {
+        if (!isListening) startOneShotListening();
+      }, 100);
+      return;
+    }
+
+    /* API 處理中 → 忽略 */
+    if (processing) return;
+
+    startOneShotListening();
+  }
+
+  /* =========================================================
+     10. TTS（配合點一下即講：講完唔自動重啟收音）
      ========================================================= */
   function startTTS(text, onDone) {
-    /* 保持麥克風不中斷：只是設 isBusy=true，onresult 會忽略回音 */
-    isBusy = true;
     speaking = true;
-    fullBuffer = '';
-    if (silenceTimer) {
-      clearTimeout(silenceTimer);
-      silenceTimer = null;
-    }
-    resetIdleTimer(); /* isBusy=true → 暫停閒置計時 */
-
-    meterStatus.textContent = '靜音';
     setStatus('🗣️ Jake 講緊嘢…', 'speaking');
+    setStartBtnState('speaking');
 
     speakActual(text, function () {
       speaking = false;
-      /* 800ms 回音防護：避免收到自己喇叭尾音 */
-      setTimeout(function () {
-        isBusy = false;
-        fullBuffer = '';
-        if (voiceModeActive) {
-          setStatus('👂 待機中，隨時叫 Jake...', 'listening');
-          resetIdleTimer(); /* 現在才啟動 60 秒倒數 */
-          /* 若 STT 因 iOS 超時已結束，重啟 */
-          if (!stt || !recActive) {
-            startSTT();
-          }
-        }
-        if (onDone) onDone();
-      }, ECHO_DELAY_MS);
+      setStartBtnState('idle');
+      setStatus('🎤 撳一下畫面任位置講嘢');
+      if (onDone) onDone();
     });
   }
 
@@ -1401,17 +1243,10 @@
     speakSeq++;
     try { window.speechSynthesis.cancel(); } catch (e) {}
     speaking = false;
-    isBusy = false;
-    fullBuffer = '';
-    if (voiceModeActive && !processing) {
-      setStatus('👂 待機中，隨時叫 Jake...', 'listening');
-      resetIdleTimer();
-      if (!stt || !recActive) startSTT();
-    }
   }
 
   /* =========================================================
-     13. 免費香港 API
+     11. 免費香港 API（完全不變）
      ========================================================= */
   var MTR_STATIONS = {
     '觀塘': 'KTL/KWT', '九龍塘': 'KTL/KOT', '旺角': 'KTL/MOK', '太子': 'KTL/PRA',
@@ -1638,7 +1473,7 @@
   }
 
   /* =========================================================
-     14. AI
+     12. AI
      ========================================================= */
   function getHKNowInfo() {
     var now = new Date();
@@ -1662,7 +1497,7 @@
     var nowInfo = getHKNowInfo();
     var mem = memoryInput.value.trim() || '（暫時無特別記憶）';
     var lines = [
-      '你叫 JAKE，係一個香港人嘅隨身廣東話 AI 語音助手，100% 免動手服務用戶。',
+      '你叫 JAKE，係一個香港人嘅隨身廣東話 AI 語音助手。',
       '',
       '【語言風格規定（最重要）】',
       '1. 用最自然、流暢、似正常香港年輕人日常對話嘅廣東話回答。',
@@ -1802,7 +1637,7 @@
   }
 
   /* =========================================================
-     15. 隱藏標記解析
+     13. 隱藏標記解析
      ========================================================= */
   function parseMarkers(text) {
     var result = { cleanText: text, saveEvent: null, delEvent: null };
@@ -1829,7 +1664,7 @@
   }
 
   /* =========================================================
-     16. 約會清單
+     14. 約會清單
      ========================================================= */
   function loadEvents() {
     try {
@@ -1893,7 +1728,7 @@
   function renderEvents() {
     eventsCount.textContent = events.length;
     if (events.length === 0) {
-      eventsList.innerHTML = '<div class="events-empty">暫時冇約會，試下講「Jake 記低 聽日下晝三點見客」</div>';
+      eventsList.innerHTML = '<div class="events-empty">暫時冇約會，試下講「記低聽日下晝三點見客」</div>';
       return;
     }
 
@@ -1983,7 +1818,7 @@
   }
 
   /* =========================================================
-     17. ICS 生成
+     15. ICS 生成
      ========================================================= */
   function formatUTCICS(dt) {
     return dt.getUTCFullYear() +
@@ -2056,20 +1891,17 @@
   }
 
   /* =========================================================
-     18. 對話處理
+     16. 對話處理
      ========================================================= */
   function handleQuestion(question) {
     addUserMsg(question);
     chatHistory.push({ role: 'user', content: question });
     if (chatHistory.length > 30) chatHistory = chatHistory.slice(-30);
 
-    setStatus('🤔 Jake 諗緊…', 'thinking');
-
     return gatherContext(question).then(function (ctx) {
       return callAI(question, ctx);
     }).then(function (reply) {
       if (!reply) {
-        /* AI 失敗：不解鎖 isBusy（由 onSilenceEnd 的 .then 處理） */
         return;
       }
 
@@ -2097,79 +1929,27 @@
         addSysMsg('🗑️ 已刪除相關約會：' + parsed.delEvent);
       }
 
-      startTTS(parsed.cleanText);
+      /* TTS，並等朗讀完才 return */
+      return new Promise(function (resolve) {
+        startTTS(parsed.cleanText, resolve);
+      });
     });
   }
 
   /* =========================================================
-     19. 啟動 / 停止免動手模式
+     17. 事件綁定
      ========================================================= */
-  function startVoiceMode() {
-    if (voiceModeActive) return;
-
-    if (!openrouterKeyInput.value.trim()) {
-      addSysMsg('⚠️ 請先打開設定填 OpenRouter API Key。');
-      return;
-    }
-
-    unlockTTS();
-    populateVoices();
-    getAudioCtx();
-    requestWakeLock();
-
-    voiceModeActive = true;
-    isBusy = false;
-    speaking = false;
-    processing = false;
-    userStopped = false;
-
-    startBtn.textContent = '⏹ 停止免動手模式（立即關 Mic）';
-    startBtn.className = 'active';
-    setStatus('🎙️ 聽緊你講嘢…', 'listening');
-
-    startVolumeMonitor();
-    startSTT();
-    resetIdleTimer();
-    startReminderChecker();
-
-    addSysMsg('✅ 已啟動免動手模式，試下講「Jake，今日天氣點樣？」');
-  }
-
-  function stopVoiceMode(silent) {
-    voiceModeActive = false;
-    isBusy = false;
-    speaking = false;
-    processing = false;
-
-    stopSTT(); /* 只有此處同 idleSleep / 頁面關閉先真正關麥克風 */
-    stopIdleTimer();
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    releaseWakeLock();
-    stopVolumeMonitor();
-    stopReminderChecker();
-
-    startBtn.textContent = '▶ 啟動 100% 免動手模式';
-    startBtn.className = '';
-    meterStatus.textContent = '待機';
-    setStatus('⏹ 已停止');
-    if (!silent) addSysMsg('⏹ 免動手模式已停止，咪高峰已關閉。');
-  }
-
-  /* =========================================================
-     20. 事件綁定
-     ========================================================= */
-  startBtn.addEventListener('click', function () {
-    if (voiceModeActive) {
-      stopVoiceMode(false);
-    } else {
-      startVoiceMode();
-    }
-  });
+  startBtn.addEventListener('click', onTalkClick);
+  chatEl.addEventListener('click', onTalkClick);
+  statusBar.addEventListener('click', onTalkClick);
+  meterSection.addEventListener('click', onTalkClick);
 
   shutUpBtn.addEventListener('click', function () {
     if (speaking) {
       stopSpeaking();
       addSysMsg('🤫 已收聲。');
+      setStartBtnState('idle');
+      setStatus('🎤 撳一下畫面任位置講嘢');
     } else {
       addSysMsg('（Jake 而家冇講嘢）');
     }
@@ -2178,12 +1958,8 @@
   testVoiceBtn.addEventListener('click', function () {
     unlockTTS();
     populateVoices();
-    var msg = '你好，我係 Jake，你嘅廣東話 AI 拍檔，有咩想問隨時講。';
-    if (voiceModeActive) {
-      startTTS(msg);
-    } else {
-      speakActual(msg, function () {});
-    }
+    var msg = '你好，我係 Jake，你嘅廣東話 AI 拍檔，有咩想問隨時點一下畫面講嘢。';
+    speakActual(msg, function () {});
     addSysMsg('🔊 試聽聲線：' + msg);
   });
 
@@ -2193,7 +1969,7 @@
     var d = document.createElement('div');
     d.className = 'chat-empty';
     d.id = 'chatEmpty';
-    d.innerHTML = '👋 你好，我係 Jake！<br />撳上面藍色大掣啟動，然後講「Jake，今日天氣點樣？」';
+    d.innerHTML = '👋 你好，我係 Jake！<br />撳下面藍色掣、或者對話框、或者狀態欄，然後講你嘅問題';
     chatEl.appendChild(d);
     chatEmpty = d;
     addSysMsg('🗑️ 對話紀錄已清空。');
@@ -2208,21 +1984,17 @@
       stopSpeaking();
     }
 
-    processing = true;
-    isBusy = true;
-    resetIdleTimer();
+    if (processing) return;
 
-    if (voiceModeActive) {
-      setStatus('🤔 Jake 諗緊…', 'thinking');
-    }
+    processing = true;
+    setStatus('🤔 Jake 諗緊…', 'thinking');
+    setStartBtnState('thinking');
 
     handleQuestion(t).then(function () {
       processing = false;
-      if (voiceModeActive && !speaking) {
-        isBusy = false;
-        setStatus('👂 待機中，隨時叫 Jake...', 'listening');
-        resetIdleTimer();
-        if (!stt || !recActive) startSTT();
+      if (!speaking) {
+        setStatus('🎤 撳一下畫面任位置講嘢');
+        setStartBtnState('idle');
       }
     });
   }
@@ -2252,28 +2024,24 @@
   }, { passive: true });
 
   window.addEventListener('pagehide', function () {
-    userStopped = true;
     try { window.speechSynthesis.cancel(); } catch (e) {}
-    destroySTT();
-    stopVolumeMonitor();
-    releaseWakeLock();
+    cleanupSTT();
     stopReminderChecker();
   });
 
   window.addEventListener('beforeunload', function () {
-    userStopped = true;
     try { window.speechSynthesis.cancel(); } catch (e) {}
-    destroySTT();
-    releaseWakeLock();
+    cleanupSTT();
   });
 
   /* =========================================================
-     21. 初始化
+     18. 初始化
      ========================================================= */
   loadSettings();
   refreshSliderLabels();
   loadEvents();
   renderEvents();
+  startReminderChecker();
 
   if ('speechSynthesis' in window) {
     populateVoices();
@@ -2285,12 +2053,13 @@
     setTimeout(populateVoices, 2500);
   }
 
-  setStatus('未啟動');
+  setStatus('🎤 撳一下畫面任位置講嘢');
+  setStartBtnState('idle');
   meterStatus.textContent = '待機';
-  progressFill.style.width = '0%';
+  meterFill.style.width = '0%';
 
   if (!openrouterKeyInput.value.trim()) {
-    addSysMsg('💡 提示：請先打開「設定」填 OpenRouter API Key，之後撳藍色大掣啟動。');
+    addSysMsg('💡 提示：請先打開「設定」填 OpenRouter API Key，之後撳藍色掣或者對話框就講得。');
   }
 
 })();
