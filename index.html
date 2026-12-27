@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
 <title>🕶️ JAKE - 香港年輕人 100% 免動手全能廣東話 AI 拍檔</title>
 <style>
   :root {
@@ -703,15 +704,16 @@
   var LS_EVENTS   = 'jake_events_v1';
   var LS_VOICE    = 'jake_voice_name_v1';
 
+  /* 優先使用中文與廣東話最強、最快的免費模型 */
   var FREE_MODELS = [
-    'google/gemma-4-26b-a4b-it:free',
-    'nvidia/nemotron-3.5-lightning:free',
+    'qwen/qwen3-32b:free',
+    'z-ai/glm-5.3:free',
     'openrouter/free'
   ];
 
   var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-  var AI_TIMEOUT_MS  = 8000;
+  var AI_TIMEOUT_MS  = 4500;
   var SILENCE_MS     = 1200;
   var IDLE_MS        = 60000;
   var ECHO_DELAY_MS  = 600;
@@ -1613,11 +1615,11 @@
     var lines = [
       '你叫 JAKE，係一個香港人嘅隨身廣東話 AI 語音助手，100% 免動手服務用戶。',
       '',
-      '【語言規定】',
-      '1. 必須用自然、有邏輯、清楚易明嘅香港廣東話口語回答，好似朋友日常傾偈。',
-      '2. 多用廣東話詞彙：喺、嘅、咗、呢、唔好、點樣、幾好、啦、喎、嘛、咁、佢、啲、冇、睇、俾。',
-      '3. 嚴禁書面語或普通話文法（例如：非常、進行、如何、什麼、沒有、可以、請、我們、這個、那個）。',
-      '4. 回答精簡，最多 3 句以內，直接講重點。',
+      '【語言風格規定（最重要）】',
+      '1. 用最自然、流暢、似正常香港年輕人日常對話嘅廣東話回答。',
+      '2. 答案精簡，1 至 2 句直接講重點，唔好長篇大論。',
+      '3. 嚴禁夾硬堆砌「點樣、咁、啦、喎、嘛」等語氣詞，唔好為咗似廣東話而搞到句子唔通順。',
+      '4. 嚴禁書面語或普通話文法（例如：非常、進行、如何、什麼、沒有、可以、請、我們、這個、那個）。',
       '5. 絕對唔可以用任何 Markdown 符號（星號、井號、括號、粗體、項目符號等）。',
       '6. 回答會被直接朗讀出嚟，唔好加任何表情符號或格式。',
       '7. 如果有即時數據，嚴格根據數據回答，唔好自己編。',
@@ -1702,10 +1704,12 @@
       var model = FREE_MODELS[attempt];
       attempt++;
 
+      /* 加入 provider: { sort: "throughput" } 優先分配最快伺服器 */
       var body = {
         model: model,
         messages: messages,
-        reasoning: { effort: 'low' }
+        reasoning: { effort: 'low' },
+        provider: { sort: 'throughput' }
       };
 
       return fetchWithAbort(OPENROUTER_URL, {
@@ -1741,7 +1745,7 @@
       if (lastErr && (lastErr.status === 401 || lastErr.status === 403)) {
         addSysMsg('⚠️ API Key 無效，請檢查。');
       } else if (lastErr && lastErr.message === 'TIMEOUT') {
-        addSysMsg('⚠️ 三個免費模型都超時（8 秒），請再試一次。');
+        addSysMsg('⚠️ 三個免費模型都超時（4.5 秒），請再試一次。');
       } else {
         addSysMsg('⚠️ AI 全部模型失敗，請檢查網絡或 API Key。');
       }
